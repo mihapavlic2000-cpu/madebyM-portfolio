@@ -12,15 +12,11 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
-# Generirano s pripravi-objavo.ps1 — ne urejaj ročno, nastane iz index.html
-gostilna-ob-crncu/_za-objavo/
-
-# portfolio_madebym — izvorniki plakatov (231 MB). Repozitorij je JAVEN in
-# Vercel objavlja iz gita, zato je to edini gate, ki res drži: kar ni tu
-# ignorirano in gre v `main`, je v isti minuti javno na GitHubu IN na
-# www.madebymstudio.com. Stran servira izključno mape *-web/ — izmerjeno
-# 82 datotek, ~5 MB (album-web 40+9, covers-web 9+9, hero-web 15).
-# Če kdaj potrebuješ izvornik, je na disku; v repozitorij ne sodi.
+# portfolio_madebym — izvorniki plakatov (231 MB). Repozitorij je JAVEN, zato
+# je to edini gate, ki res drži: kar ni tu ignorirano in gre v `main`, je
+# javno na GitHubu. Od prenove v Astru (december 2026) Vercel servira samo
+# dist/; slike v njem nastanejo iz WebP mastrov v src/assets/work/
+# (npm run masters iz teh izvornikov). Izvorniki ostanejo na disku.
 portfolio_madebym/Slike/album/
 portfolio_madebym/Slike/covers/
 portfolio_madebym/Slike/hero/
@@ -31,3 +27,36 @@ portfolio_madebym/Slike/logo/logo-mark.webp
 
 # Lokalni profil predogleda (strezi SAMO mapo projekta, ne delovnega prostora).
 portfolio_madebym/.claude/
+
+# Zacasna primerjalna stran za izbiro pisave (20. 9. 2026) - ne sodi v objavo.
+portfolio_madebym/_pisave-zacasno.html
+
+# ---------------------------------------------------------------------------
+# MEHANSKI GATE ZA JAVNOST (23. 9. 2026, preoblikovan 4. 12. 2026)
+#
+# Ta repozitorij je JAVEN, njegov koren pa je koren delovnega prostora.
+# Objavlja se SAMO portfolio_madebym/. Pravilo v glavi ("nikoli git add -A v
+# korenu") ni dovolj: zapisi so za vedno v javni zgodovini gita.
+#
+# Zato SEZNAM DOVOLJENEGA, ne seznam prepovedanega: vse v korenu je
+# ignorirano razen spodaj naštetega. Nova mapa ali zapis privzeto NE gre v
+# repozitorij, imena drugih map pa v tej (javni) datoteki ne stojijo.
+# Datoteke, ki so že sledene (.claude/launch.json), ostanejo sledene.
+# Ce je treba kaj drugega vseeno commitati, gre to z `git add -f`.
+# Tega bloka ne odstranjuj; nov javni projekt dobi svojo vrstico `!/...`.
+# ---------------------------------------------------------------------------
+/*
+!/.gitignore
+!/portfolio_madebym/
+
+# ---------------------------------------------------------------------------
+# Astro projekt v portfolio_madebym/ (december 2026)
+# Generirano in lokalno — nikoli v repozitorij. package-lock.json SE commita.
+# ---------------------------------------------------------------------------
+portfolio_madebym/node_modules/
+portfolio_madebym/dist/
+portfolio_madebym/.astro/
+portfolio_madebym/.vercel/
+portfolio_madebym/.env
+portfolio_madebym/.env.*
+portfolio_madebym/npm-debug.log*

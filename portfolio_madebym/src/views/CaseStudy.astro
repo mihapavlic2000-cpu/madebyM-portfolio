@@ -1,0 +1,325 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { altOf, getCases, pickLang, resolveWork, type Case } from '../lib/work';
+import { caseHref, href } from '../i18n/routes';
+import { plural } from '../lib/plural';
+import { dict, fill, type Lang } from '../i18n';
+import { caseStudy, graph } from '../lib/schema';
+
+/**
+ * Študija primera. NIČ IZMIŠLJENEGA: besedilo je opis vidnega (src/content/cases/),
+ * leto in naloga ostaneta očitno prazna, dokler ju Miha ne poda.
+ */
+interface Props {
+  entry: Case;
+  lang?: Lang;
+}
+
+const { entry, lang = 'sl' } = Astro.props;
+const t = dict[lang];
+const c = t.caseStudy;
+const d = entry.data;
+const text = pickLang(d.text, lang);
+const pick = (v: { sl: string; en?: string }) => pickLang(v, lang);
+
+// Galerija: najprej dela iz mreže (opis slike iz vnosa dela), nato dodatne slike.
+const works = await resolveWork(d.works);
+const shots = [
+  ...works.map((w) => ({ image: w.data.image, alt: altOf(w, lang), caption: w.data.title, format: w.data.format })),
+  ...d.gallery.map((g) => ({ image: g.image, alt: pick(g.alt), caption: pick(g.caption), format: 'post' as const })),
+];
+
+const all = await getCases();
+const next = all[(all.findIndex((x) => x.id === entry.id) + 1) % all.length];
+
+// Opis za iskalnik ≤ 160 znakov: kratek `description`, kjer je uvod daljši.
+const description = text.description ?? text.lead;
+const ogImage = `/og/case-${entry.id}.jpg`;
+const jsonLd = graph(
+  caseStudy(lang, {
+    title: d.title,
+    description,
+    url: caseHref(entry.id, lang),
+    image: ogImage,
+    client: d.kind === 'client' ? d.client : undefined,
+    year: d.year,
+  }),
+);
+
+const facts: { k: string; v: string | null; missing?: string }[] = [
+  d.kind === 'client' && d.client ? { k: c.client, v: d.client } : { k: c.client, v: c.ownConcept },
+  { k: c.kind, v: d.kind === 'client' ? t.work.kindClient : t.work.kindConcept },
+  { k: c.shown, v: plural(shots.length, c.shownForms) },
+  { k: c.year, v: d.year === null ? null : String(d.year), missing: c.yearMissing },
+  { k: c.task, v: d.task === null ? null : pick(d.task), missing: c.taskMissing },
+];
+---
+
+<Base
+  title={fill(t.meta.caseTitle, { title: d.title })}
+  description={description}
+  lang={lang}
+  page={{ key: 'case', id: entry.id }}
+  og={{ image: ogImage, alt: fill(t.og.case, { title: d.title }) }}
+  jsonLd={jsonLd}
+>
+  <article class="case">
+    <header class="wrap head">
+      <a class="link back" href={href('work', lang)}>← {c.back}</a>
+      <p class="kicker">{c.kicker}</p>
+      <h1>{d.title}</h1>
+      <p class="lead muted">{text.lead}</p>
+
+      <dl class="facts" aria-label={c.factsLabel}>
+        {
+          facts.map((f) => (
+            <div>
+              <dt>{f.k}</dt>
+              <dd>{f.v ?? <span class="je-prazno">{f.missing}</span>}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </header>
+
+    <div class="wrap body">
+      {
+        text.sections.map((s) => (
+          <section>
+            <h2>{s.h}</h2>
+            {s.p.map((x) => (
+              <p>{x}</p>
+            ))}
+          </section>
+        ))
+      }
+    </div>
+
+    <section class="wrap gallery" aria-labelledby="grafike-title">
+      <h2 id="grafike-title">{c.galleryTitle}</h2>
+      <ul class:list={['shots', { 'shots--two': shots.length <= 2 }]}>
+        {
+          shots.map((s) => (
+            <li>
+              <figure>
+                <div class="poster-frame shot" data-format={s.format}>
+                  <Picture
+                    src={s.image}
+                    alt={s.alt}
+                    formats={['avif']}
+                    fallbackFormat="webp"
+                    widths={[480, 720, 1080]}
+                    sizes={
+                      shots.length <= 2
+                        ? '(min-width: 40rem) 45vw, 100vw'
+                        : '(min-width: 64rem) 30vw, (min-width: 40rem) 45vw, 100vw'
+                    }
+                    quality={76}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <figcaption>{s.caption}</figcaption>
+              </figure>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="wrap end" aria-labelledby="naprej-title">
+      <div class="cta">
+        <h2 id="naprej-title">{c.ctaTitle}</h2>
+        <p class="muted">{c.ctaText}</p>
+        <a class="btn btn--primary" href={href('contact', lang)}>{c.cta}</a>
+      </div>
+      {
+        next.id !== entry.id && (
+          <a class="next" href={caseHref(next.id, lang)}>
+            <span class="kicker">{c.next}</span>
+            <span class="next__title">{next.data.title} →</span>
+          </a>
+        )
+      }
+    </section>
+  </article>
+</Base>
+
+<style>
+  .head {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-4);
+    padding-block: var(--s-7) var(--s-8);
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: var(--t-sm);
+    font-weight: 600;
+  }
+  .kicker {
+    color: var(--ash);
+    font-size: var(--t-xs);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    gap: var(--s-4) var(--s-6);
+    justify-self: stretch;
+    margin-top: var(--s-4);
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--line);
+  }
+  /* Naloga (zadnje dejstvo) je stavek, ostala štiri so ena ali dve besedi. V
+     petih enakih stolpcih je bila naloga stisnjena v 205 px in pet vrstic, zato
+     kratka dejstva vzamejo svojo širino, naloga pa preostanek (največ 44ch). */
+  @media (min-width: 56rem) {
+    .facts {
+      grid-template-columns: repeat(4, max-content) minmax(0, 1fr);
+      column-gap: var(--s-8);
+    }
+    .facts div:last-child dd {
+      max-width: 44ch;
+    }
+  }
+  .facts div {
+    display: grid;
+    gap: var(--s-1);
+    align-content: start;
+  }
+  dt {
+    color: var(--ash);
+    font-size: var(--t-xs);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  dd {
+    font-size: var(--t-md);
+  }
+
+  .body {
+    display: grid;
+    gap: var(--s-7);
+    padding-bottom: var(--s-8);
+  }
+  .body section {
+    display: grid;
+    gap: var(--s-3);
+  }
+  @media (min-width: 56rem) {
+    .body section > :not(h2) {
+      grid-column: 2;
+    }
+  }
+  /* Naslovi razdelkov študije v velikosti h4 (kot v pravilniku o zasebnosti):
+     pri h2 bi trije kratki odstavki kričali. Struktura ostane h1 → h2. */
+  .body h2,
+  .gallery h2,
+  .cta h2 {
+    font-size: var(--t-h4);
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    line-height: 1.1;
+  }
+  /* Naslov razdelka levo, besedilo desno (kot O meni na domači strani): vsak
+     razdelek je svoja vrstica, zato ni praznih celic pri lihem številu. */
+  @media (min-width: 56rem) {
+    .body section {
+      grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+      column-gap: var(--s-9);
+      align-items: baseline;
+    }
+  }
+
+  .gallery {
+    display: grid;
+    gap: var(--s-5);
+    padding-bottom: var(--section-y);
+  }
+  .shots {
+    display: grid;
+    gap: var(--s-6) var(--s-5);
+    align-items: start;
+  }
+  @media (min-width: 40rem) {
+    .shots {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    /* Dve sliki na polni širini bi merili ~830 px in bili višji od zaslona.
+       Stolpec zato ne preseže višine, ki se še vidi cela (4:5), pokončen
+       plakat pa je v njem ožji (9:16). Mreža ostane poravnana levo. */
+    .shots--two {
+      grid-template-columns: repeat(2, minmax(0, calc((100svh - 10rem) * 0.8)));
+    }
+    .shots--two .shot[data-format='story'] {
+      max-width: calc((100svh - 10rem) * 0.5625);
+    }
+  }
+  @media (min-width: 64rem) {
+    .shots:not(.shots--two) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  /* V študiji je pokončen plakat v svojem razmerju, brez sivih pasov. */
+  .shot[data-format='story'] {
+    aspect-ratio: 9 / 16;
+  }
+  .shot[data-format='story'] :global(img) {
+    object-fit: cover;
+  }
+  figure {
+    display: grid;
+    gap: var(--s-3);
+  }
+  figcaption {
+    font-size: var(--t-sm);
+    font-weight: 500;
+  }
+
+  .end {
+    display: grid;
+    gap: var(--s-7);
+    padding-block: var(--section-y);
+    border-top: 1px solid var(--line);
+  }
+  .cta {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-4);
+  }
+  .next {
+    display: grid;
+    align-content: start;
+    gap: var(--s-2);
+    min-height: 2.75rem;
+  }
+  .next__title {
+    font-family: var(--font-display);
+    font-size: var(--t-h3);
+    font-weight: 900;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  .next:hover .next__title {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.15em;
+  }
+  @media (min-width: 56rem) {
+    .end {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: start;
+    }
+    .next {
+      justify-self: end;
+      text-align: right;
+    }
+  }
+</style>

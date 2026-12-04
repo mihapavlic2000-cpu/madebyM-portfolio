@@ -1,0 +1,31 @@
+{
+  "name": "madebym-portfolio",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "madebyM — športne grafike in spletne strani. Astro (statično), objava na Vercelu.",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "astro dev --port 5500",
+    "build": "astro build && node scripts/check-csp.mjs",
+    "preview": "astro preview --port 5500",
+    "preview:prod": "node scripts/preview-headers.mjs",
+    "preview:nojs": "node scripts/preview-nojs.mjs",
+    "check": "astro check",
+    "masters": "node scripts/prepare-masters.mjs",
+    "og": "node scripts/make-og.mjs",
+    "fonts": "python scripts/subset-fonts.py"
+  },
+  "dependencies": {
+    "astro": "^7.4.14",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@fontsource-variable/big-shoulders-display": "^5.3.0",
+    "@fontsource/barlow": "^5.3.0",
+    "typescript": "^5.9.3"
+  }
+}

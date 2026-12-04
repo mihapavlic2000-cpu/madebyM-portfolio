@@ -1,0 +1,141 @@
+---
+import { dict, fill, type Lang } from '../i18n';
+import { href } from '../i18n/routes';
+import { SITE, phoneFor } from '../lib/site';
+
+interface Props {
+  lang?: Lang;
+  contact?: string; // glej Header.astro
+}
+
+const { lang = 'sl', contact } = Astro.props;
+const t = dict[lang];
+const year = new Date().getFullYear();
+
+const nav = [
+  { label: t.nav.work, href: href('work', lang) },
+  { label: t.nav.websites, href: href('websites', lang) },
+  { label: t.nav.about, href: href('about', lang) },
+  { label: t.nav.cta, href: contact ?? href('contact', lang) },
+];
+---
+
+{/*
+  ⚠ ZNANA PRAVNA VRZEL (ne izbriši tega komentarja, dokler ni zaprta):
+  6. člen ZEPT zahteva v nogi poslovno ime, naslov sedeža, matično in davčno
+  številko. Teh podatkov ni nikjer v delovnem prostoru in si jih ni dovoljeno
+  izmisliti. Miha jih mora dobaviti; davčno številko in TRR je treba pred
+  vpisom preveriti s kontrolnim izračunom (CLAUDE.md). Na strani NI vidnega
+  označevalca: Miha ga je 19. 9. 2026 dal odstraniti. Odsotnost označevalca
+  vrzeli ne zapira, samo skrije jo.
+
+  Komentar je namenoma JSX, ne HTML: HTML komentar bi šel v izvorni kod
+  objavljene strani in vsakomur, ki pogleda izvor, priznaval pravno vrzel.
+*/}
+<footer class="site-footer">
+  <div class="wrap grid">
+    <div class="id">
+      <p class="mark" aria-hidden="true">madeby<span>M</span></p>
+      <p class="muted tagline">{t.footer.tagline}</p>
+    </div>
+
+    <nav aria-label={t.footer.navLabel}>
+      <ul>
+        {nav.map((l) => (
+          <li><a href={l.href}>{l.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+
+    <nav aria-label={t.footer.socialLabel}>
+      <ul>
+        <li>
+          <a href={SITE.instagram} target="_blank" rel="noopener noreferrer"
+            >{t.footer.instagram}<span class="sr-only"> {t.a11y.newTab}</span></a
+          >
+        </li>
+        <li>
+          <a href={SITE.tiktok} target="_blank" rel="noopener noreferrer"
+            >{t.footer.tiktok}<span class="sr-only"> {t.a11y.newTab}</span></a
+          >
+        </li>
+        <li><a href={`mailto:${SITE.email}`}>{t.footer.email}</a></li>
+        <li><a href={SITE.phoneHref}>{phoneFor(lang)}</a></li>
+      </ul>
+    </nav>
+  </div>
+
+  <div class="wrap legal">
+    <p class="muted">{fill(t.footer.rights, { year })}</p>
+    <a class="muted" href={href('privacy', lang)}>{t.footer.privacy}</a>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--line);
+    padding-top: var(--s-8);
+    padding-bottom: var(--s-6);
+  }
+  .grid {
+    display: grid;
+    gap: var(--s-7);
+  }
+  .mark {
+    font-family: var(--font-display);
+    font-size: var(--t-h3); /* lestvica, ne lastna velikost (36 px je bil nov korak ob 35,5) */
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.01em;
+  }
+  .mark span {
+    font-weight: 900;
+  }
+  .tagline {
+    margin-top: var(--s-3);
+  }
+  nav ul {
+    display: grid;
+    gap: var(--s-1);
+  }
+  nav a,
+  .legal a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    text-decoration: none;
+    font-size: var(--t-sm);
+    font-weight: 500;
+    transition: color var(--dur);
+  }
+  nav a:hover,
+  .legal a:hover {
+    color: var(--ash);
+  }
+  .legal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3) var(--s-5);
+    margin-top: var(--s-8);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--line);
+  }
+  .legal p {
+    font-size: var(--t-sm);
+  }
+  .legal a {
+    color: var(--ash);
+  }
+  .legal a:hover {
+    color: var(--paper);
+  }
+
+  @media (min-width: 48rem) {
+    .grid {
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: var(--s-6);
+    }
+  }
+</style>

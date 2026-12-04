@@ -1,0 +1,16 @@
+---
+import CaseStudy from '../../views/CaseStudy.astro';
+import { getCases, type Case } from '../../lib/work';
+
+export async function getStaticPaths() {
+  return (await getCases()).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+interface Props {
+  entry: Case;
+}
+
+const { entry } = Astro.props;
+---
+
+<CaseStudy entry={entry} />

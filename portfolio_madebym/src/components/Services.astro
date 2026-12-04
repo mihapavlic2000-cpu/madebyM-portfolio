@@ -1,0 +1,132 @@
+---
+import { dict, type Lang } from '../i18n';
+import { href } from '../i18n/routes';
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = 'sl' } = Astro.props;
+const t = dict[lang].services;
+const contact = href('contact', lang);
+---
+
+<section class="services section" id="storitve" aria-labelledby="storitve-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="storitve-title">{t.title}</h2>
+    </div>
+
+    <div class="cols">
+      <div class="col">
+        <h3>{t.graphics.title}</h3>
+        <p class="muted">{t.graphics.text}</p>
+
+        <dl class="ledger">
+          {t.graphics.prices.map((p) => (
+            <div>
+              <dt>{p.label}</dt>
+              {p.value ? <dd class="price">{p.value}</dd> : <dd class="je-prazno">{t.pricePlaceholder}</dd>}
+            </div>
+          ))}
+        </dl>
+        <p class="muted small">{t.graphics.vat}</p>
+
+        <a class="btn btn--ghost" href={contact}>{t.graphics.cta}</a>
+      </div>
+
+      <div class="col">
+        <h3>{t.websites.title}</h3>
+        <p class="muted">{t.websites.text}</p>
+
+        <dl class="ledger">
+          {t.websites.prices.map((p) => (
+            <div>
+              <dt>{p.label}</dt>
+              {p.value ? <dd class="price">{p.value}</dd> : <dd class="je-prazno">{t.pricePlaceholder}</dd>}
+            </div>
+          ))}
+        </dl>
+        <p class="muted small">{t.websites.note}</p>
+
+        <div class="actions">
+          <a class="btn btn--ghost" href={contact}>{t.websites.cta}</a>
+          {/* Podstran /spletne-strani se pojavi šele, ko obstaja (3. faza). */}
+          <a class="link" href={href('websites', lang)}>{t.websites.more}</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .services {
+    border-top: 1px solid var(--line);
+  }
+  .cols {
+    display: grid;
+    gap: var(--s-8);
+  }
+  .col {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: var(--s-5);
+  }
+  .ledger {
+    display: grid;
+    align-self: stretch;
+    margin-top: var(--s-2);
+    border-top: 1px solid var(--line);
+  }
+  .ledger > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding: var(--s-4) 0;
+    border-bottom: 1px solid var(--line);
+  }
+  dt {
+    font-weight: 500;
+  }
+  dd {
+    margin: 0;
+    text-align: right;
+  }
+  .price {
+    font-family: var(--font-display);
+    font-size: var(--t-h3);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+  .je-prazno {
+    font-size: var(--t-sm);
+  }
+  .small {
+    font-size: var(--t-sm);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3) var(--s-5);
+  }
+
+  @media (min-width: 56rem) {
+    .cols {
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+    }
+    .col {
+      padding-right: var(--s-8);
+    }
+    .col + .col {
+      padding-right: 0;
+      padding-left: var(--s-8);
+      border-left: 1px solid var(--line);
+    }
+  }
+</style>

@@ -1,0 +1,483 @@
+---
+import { dict, fill, type Lang } from '../i18n';
+import { href } from '../i18n/routes';
+import { SITE, phoneFor } from '../lib/site';
+
+interface Props {
+  lang?: Lang;
+  // 'web' na /spletne-strani: drug uvod, primer in predmet; brez cene grafike.
+  variant?: 'graphics' | 'web';
+}
+
+const { lang = 'sl', variant = 'graphics' } = Astro.props;
+const t = dict[lang];
+const c = t.contact;
+const f = c.form;
+const mail = { email: SITE.email };
+const web = variant === 'web' ? c.web : null;
+const lead = web?.lead ?? c.lead;
+const placeholder = web?.messagePlaceholder ?? f.messagePlaceholder;
+// Cena spletne strani iz services.websites.prices, ne prepisana v opombo.
+const webPrice = t.services.websites.prices[0];
+const priceNote = web
+  ? webPrice?.value
+    ? fill(web.priceNote, { label: webPrice.label, price: webPrice.value })
+    : web.priceNoteNoPrice
+  : f.priceNote;
+const subject = web?.subject ?? f.subject;
+---
+
+<section class="contact section" id="kontakt" aria-labelledby="kontakt-title">
+  <div class="wrap grid">
+    <div class="intro">
+      <h2 id="kontakt-title">{c.title}</h2>
+      <p class="lead">{lead}</p>
+
+      <div class="direct">
+        <h3 class="direct__title">{c.directTitle}</h3>
+        <ul>
+          <li>
+            <a class="link direct__link" href={SITE.instagramDm} target="_blank" rel="noopener noreferrer">
+              {c.instagram}&nbsp;<span class="muted">{c.instagramHandle}</span><span class="sr-only"> {t.a11y.newTab}</span>
+            </a>
+          </li>
+          <li>
+            <span class="muted">{c.emailLabel}</span>
+            <a class="link direct__link" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+          </li>
+          <li>
+            <span class="muted">{c.phoneLabel}</span>
+            <a class="link direct__link" href={SITE.phoneHref}>{phoneFor(lang)}</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="panel">
+      {/* Brez JS obrazec deluje kot navaden POST na Formspree (brskalnikovo
+           preverjanje, honeypot obdela Formspree). Z JS gre isto prek fetch,
+           brez zapustitve strani. Zato obrazec NIMA atributa novalidate:
+           preverjanje je brskalnikovo v obeh primerih. Sporočila napak pridejo
+           iz slovarja prek data-atributov, ne iz skripte. */}
+      <form
+        class="form"
+        data-contact-form
+        action={SITE.formspree}
+        method="post"
+        aria-labelledby="kontakt-title"
+        data-msg-too-fast={f.errors.tooFast}
+        data-msg-too-long={f.errors.tooLong}
+        data-msg-generic={fill(f.errors.generic, mail)}
+        data-sending={f.sending}
+        data-subject={subject}
+        data-subject-fallback={f.subjectFallback}
+      >
+        {/* Past za robote. Zamik je v CSS razredu (ne vgrajen slog: CSP ne dovoli
+             atributa style). Izven zaslona, ne display:none: nekateri roboti
+             preskočijo polja, za katera vidijo, da so skrita. tabindex=-1 in
+             aria-hidden ga držita zunaj tipkovnice in bralnika zaslona. */}
+        <div class="hp" aria-hidden="true">
+          <label for="f-gotcha">{f.honeypot}</label>
+          <input id="f-gotcha" type="text" name="_gotcha" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <div class="pair">
+          <div class="row">
+            <label class="label" for="f-name">{f.name}</label>
+            <input class="field" id="f-name" name="name" type="text" autocomplete="name" required maxlength="80" />
+          </div>
+          <div class="row">
+            <label class="label" for="f-email">{f.email}</label>
+            <input
+              class="field"
+              id="f-email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              autocapitalize="none"
+              spellcheck="false"
+              required
+              maxlength="120"
+            />
+          </div>
+        </div>
+
+        <div class="row">
+          <label class="label" for="f-message">{f.message}</label>
+          <textarea
+            class="field"
+            id="f-message"
+            name="message"
+            rows="5"
+            required
+            maxlength="2000"
+            placeholder={placeholder}
+            aria-describedby="f-price"></textarea>
+          {/* Cena, ki jo je Miha navedel, in stavek o DDV: oba sta pravna izjava
+               o ceni potrošniku (ZVPot). Povezana z poljem, da jo bralnik zaslona
+               prebere skupaj z vprašanjem. Stavek o DDV postane napačen v istem
+               dnevu, ko se Miha vpiše v register zavezancev: popravi ga takrat. */}
+          <p class="note muted" id="f-price">{priceNote}</p>
+        </div>
+
+        {/* Privolitev: privzeto neoznačena in obvezna, mora biti aktivna izbira.
+             Povezava na pravilnik je IZVEN oznake label, sicer bi klik nanjo
+             preklopil potrditveno polje. Odpre se v novem zavihku, da vnos ostane. */}
+        <div class="row">
+          <label class="consent">
+            <input class="consent__input" type="checkbox" name="gdpr" value="yes" required />
+            <span class="consent__box" aria-hidden="true"></span>
+            <span class="consent__text">{f.consent}</span>
+          </label>
+          <p class="consent__more">
+            <a class="link" href={href('privacy', lang)} target="_blank" rel="noopener noreferrer"
+              >{f.privacyLink}<span class="sr-only"> {t.a11y.newTab}</span></a
+            >
+          </p>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn--primary" type="submit" data-submit>{f.submit}</button>
+          {/* Živa regija mora biti v DOM-u in izrisana PRED vsebino, sicer jo
+               bralnik zaslona ne najavi: zato je prazna, ne skrita. */}
+          <p class="msg" role="alert" data-msg></p>
+        </div>
+      </form>
+
+      <div class="success" data-success hidden>
+        <h3 tabindex="-1" data-success-title>{f.successTitle}</h3>
+        <p class="muted">{f.successText}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .contact {
+    border-top: 1px solid var(--line);
+    /* Obroba polj mora imeti ≥ 3:1 proti ploskvi (WCAG 1.4.11). --line-2 doseže
+       samo ~2,9:1 na ink-2; bela pri 0,5 pa ~5,5:1. */
+    --field-line: rgb(255 255 255 / 0.5);
+  }
+  .grid {
+    display: grid;
+    gap: var(--s-7);
+  }
+
+  /* ── Levi stolpec ───────────────────────────────────────────────────────── */
+  .intro {
+    display: grid;
+    align-content: start;
+    gap: var(--s-5);
+  }
+  .direct {
+    display: grid;
+    gap: var(--s-2);
+    margin-top: var(--s-4);
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--line);
+  }
+  .direct__title {
+    font-size: var(--t-h4);
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    line-height: 1.1;
+  }
+  .direct ul {
+    display: grid;
+    gap: var(--s-1);
+  }
+  .direct li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--s-2);
+  }
+  .direct__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  /* ── Obrazec ────────────────────────────────────────────────────────────── */
+  .panel {
+    padding: var(--s-5);
+    border: 1px solid var(--line);
+    background: var(--ink-2);
+  }
+  .form {
+    display: grid;
+    gap: var(--s-5);
+  }
+  .pair {
+    display: grid;
+    gap: var(--s-5);
+  }
+  .row {
+    display: grid;
+    align-content: start;
+    gap: var(--s-2);
+  }
+  .label {
+    font-size: var(--t-sm);
+    font-weight: 600;
+  }
+  .field {
+    width: 100%;
+    min-height: 3rem;
+    padding: var(--s-3) var(--s-4);
+    border: 1px solid var(--field-line);
+    border-radius: 0;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: var(--t-md); /* 16 px: pod tem iOS ob fokusu poveča stran */
+    line-height: 1.4;
+    transition: border-color var(--dur);
+  }
+  .field::placeholder {
+    color: var(--ash);
+    opacity: 1;
+  }
+  .field:hover {
+    border-color: var(--ash);
+  }
+  .field:focus {
+    border-color: var(--paper);
+  }
+  .field:user-invalid {
+    border-color: var(--signal);
+  }
+  textarea.field {
+    min-height: 9rem;
+    resize: vertical;
+  }
+  .note {
+    font-size: var(--t-sm);
+  }
+
+  /* Past: izven zaslona, ne skrita (glej komentar v oznaki). */
+  .hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  /* Potrditveno polje: kvadrat brez zaobljenih kotov (brskalnikovo ima 2 px).
+     Pravi <input> leži PREKO kvadrata (prosojen), zato klik, tipkovnica in
+     brskalnikov opozorilni oblaček delujejo na njem; brez CSS je viden navaden. */
+  .consent {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: start;
+    gap: var(--s-3);
+    cursor: pointer;
+  }
+  /* Na polni širini je stolpec obrazca ~980 px: privolitev bi tekla v vrstici
+     s 116 znaki. Ista meja kot p (44ch). */
+  .consent__text {
+    max-width: 44ch;
+  }
+  .consent__input {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .consent__box {
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 1px solid var(--field-line);
+    background: var(--ink);
+    transition:
+      background-color var(--dur),
+      border-color var(--dur);
+  }
+  .consent__box::after {
+    content: '';
+    width: 0.4rem;
+    height: 0.8rem;
+    margin-top: -0.15rem;
+    border: solid var(--ink);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    opacity: 0;
+  }
+  .consent__input:checked + .consent__box {
+    border-color: var(--paper);
+    background: var(--paper);
+  }
+  .consent__input:checked + .consent__box::after {
+    opacity: 1;
+  }
+  .consent__input:focus-visible + .consent__box {
+    outline: 2px solid var(--paper);
+    outline-offset: 3px;
+  }
+  .consent__text {
+    font-size: var(--t-sm);
+    line-height: 1.5;
+  }
+  .consent__more {
+    padding-left: calc(1.5rem + var(--s-3));
+    font-size: var(--t-sm);
+  }
+  /* Povezava stoji sama, ne v stavku: izmerjena je bila visoka 17 px (pod 24 px
+     iz WCAG 2.5.8). */
+  .consent__more a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  .actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .actions [aria-disabled='true'] {
+    cursor: progress;
+  }
+  .msg {
+    max-width: none;
+    color: var(--signal);
+    font-size: var(--t-sm);
+  }
+  .msg:not(:empty) {
+    margin-top: var(--s-4);
+  }
+
+  .success {
+    display: grid;
+    align-content: start;
+    gap: var(--s-4);
+  }
+
+  @media (min-width: 40rem) {
+    .panel {
+      padding: var(--s-7);
+    }
+    .pair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 56rem) {
+    .grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: var(--s-9);
+      align-items: start;
+    }
+  }
+</style>
+
+<script>
+  // Obramba v globino, ne vrata. Vse spodaj teče v brskalniku obiskovalca, naslov
+  // Formspree pa je v oznaki strani: robot lahko pošlje neposredno in vse to
+  // preskoči. Pravi gate je filter neželene pošte (in CAPTCHA) v Formspree
+  // nadzorni plošči. Namenoma v pomnilniku: ne piškotek, ne localStorage, zato
+  // stran ne potrebuje pasice o piškotkih (ZEKom-2).
+  export {};
+
+  const MIN_FILL_MS = 2500; // nihče ne prebere in izpolni obrazca hitreje
+
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  if (form) initContactForm(form);
+
+  function initContactForm(form: HTMLFormElement) {
+    const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const msg = form.querySelector<HTMLElement>('[data-msg]')!;
+    const trap = form.querySelector<HTMLInputElement>('[name="_gotcha"]');
+    const success = document.querySelector<HTMLElement>('[data-success]')!;
+    const successTitle = success.querySelector<HTMLElement>('[data-success-title]')!;
+    const limited = Array.from(
+      form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input[maxlength], textarea[maxlength]'),
+    );
+    const say = form.dataset;
+    const submitLabel = submit.textContent ?? '';
+
+    let loadedAt = Date.now();
+    let sending = false;
+
+    function showSuccess() {
+      sending = false;
+      form.hidden = true;
+      success.hidden = false;
+      successTitle.focus(); // bralnik zaslona in tipkovnica pristaneta na potrditvi
+    }
+
+    function showError(message: string | undefined) {
+      sending = false;
+      submit.removeAttribute('aria-disabled');
+      submit.textContent = submitLabel;
+      msg.textContent = message ?? '';
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      // Ponovni vstop: aria-disabled ne ustavi drugega Enter v polju.
+      if (sending) return;
+
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+
+      // Past: človek je ne vidi. Javim uspeh, ne napake, da se robot ne nauči
+      // ničesar; ne pošljem nič.
+      if (trap && trap.value !== '') {
+        showSuccess();
+        return;
+      }
+
+      // Časovna past. Človek, ki je res tako hiter, preprosto pošlje znova:
+      // ura se tu ponastavi, zato ni nikoli zaklenjen.
+      if (Date.now() - loadedAt < MIN_FILL_MS) {
+        loadedAt = Date.now();
+        showError(say.msgTooFast);
+        return;
+      }
+
+      // maxlength pokrije tipkanje in lepljenje; to ujame, kar je zdrsnilo mimo
+      // (samodejno izpolnjevanje, razširitve, orodja za razvijalce).
+      if (limited.some((el) => el.maxLength > 0 && el.value.length > el.maxLength)) {
+        showError(say.msgTooLong);
+        return;
+      }
+
+      sending = true;
+      msg.textContent = '';
+      submit.setAttribute('aria-disabled', 'true');
+      submit.textContent = say.sending ?? submitLabel;
+
+      const data = new FormData(form);
+      // Predmet e-pošte je klasična točka vrivanja glave: odstranim CR/LF/tab.
+      // Formspree čisti tudi na strežniku, a to ni razlog, da bi se zanašal nanj.
+      const name = String(data.get('name') ?? '')
+        .replace(/[\r\n\t]+/g, ' ')
+        .trim()
+        .slice(0, 80);
+      data.append('_subject', (say.subject ?? '') + (name || (say.subjectFallback ?? '')));
+
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          body: data,
+          headers: { Accept: 'application/json' },
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        showSuccess(); // obrazec se skrije: ponovne pošiljke v istem obisku ni
+      } catch {
+        showError(say.msgGeneric);
+      }
+    });
+  }
+</script>

@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import { dict } from '../i18n';
+import { href } from '../i18n/routes';
+
+// Vercel servira ENO stran 404 za oba jezika (tudi za /en/…). Zato je
+// slovenska, z angleško vrstico za tiste, ki so prišli z angleške strani.
+const lang = 'sl';
+const t = dict[lang];
+const en = dict.en.notFound;
+---
+
+<Base title={t.meta.notFound.title} description={t.meta.notFound.description} lang={lang} noindex>
+  <section class="wrap nf">
+    <h1>{t.notFound.title}</h1>
+    <p class="lead muted">{t.notFound.text}</p>
+    {/* Ghost, ne zelen: zelena je samo za klic k dejanju (povpraševanje). */}
+    <a class="btn btn--ghost" href={href('home', lang)}>{t.notFound.back}</a>
+    <p class="muted" lang="en">
+      {en.title} <a class="link" href={href('home', 'en')}>{en.back}</a>
+    </p>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: var(--s-5);
+    min-height: min(36rem, 70svh);
+    padding-block: var(--s-8);
+  }
+  .nf .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+</style>

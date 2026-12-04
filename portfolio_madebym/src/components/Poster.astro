@@ -1,0 +1,37 @@
+---
+import { Picture } from 'astro:assets';
+import { altOf, type Work } from '../lib/work';
+import type { Lang } from '../i18n';
+
+/**
+ * Plakat 4:5, vedno brez prekritja, zrnatosti ali filtra: slika je tisto, kar
+ * stran prodaja. Samo AVIF + WebP (fallback). Okvir z razmerjem stranic je
+ * `.poster-frame` v global.css (slika je v njem absolutna, zato ni skoka).
+ */
+interface Props {
+  work: Work;
+  lang?: Lang;
+  widths: number[];
+  sizes: string;
+  loading?: 'eager' | 'lazy';
+  fetchpriority?: 'high' | 'low' | 'auto';
+  quality?: number;
+  // Druga slika istega dela (heroImage v pahljači); privzeto work.data.image.
+  image?: ImageMetadata;
+}
+
+const { work, lang = 'sl', widths, sizes, loading = 'lazy', fetchpriority, quality = 72, image } = Astro.props;
+---
+
+<Picture
+  src={image ?? work.data.image}
+  alt={altOf(work, lang)}
+  formats={['avif']}
+  fallbackFormat="webp"
+  widths={widths}
+  sizes={sizes}
+  quality={quality}
+  loading={loading}
+  decoding="async"
+  fetchpriority={fetchpriority}
+/>

@@ -1,0 +1,131 @@
+---
+import Base from '../layouts/Base.astro';
+import WorkGrid from '../components/WorkGrid.astro';
+import Poster from '../components/Poster.astro';
+import { getWork, getCases, pickLang, resolveWork } from '../lib/work';
+import { caseHref } from '../i18n/routes';
+import { dict, type Lang } from '../i18n';
+
+/**
+ * /delo: študije primerov na vrhu, pod njimi VSA dela z istim filtrom in
+ * povečavo kot na domači strani. Isti pogled izriše /delo in /en/work.
+ */
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = 'sl' } = Astro.props;
+const t = dict[lang];
+const p = t.workPage;
+const works = await getWork();
+const cases = await Promise.all(
+  (await getCases()).map(async (c) => ({ c, cover: (await resolveWork([c.data.cover]))[0] })),
+);
+const kindLabel = (k: 'client' | 'concept') => (k === 'client' ? t.work.kindClient : t.work.kindConcept);
+---
+
+<Base
+  title={t.meta.work.title}
+  description={t.meta.work.description}
+  lang={lang}
+  page={{ key: 'work' }}
+  og={{ image: '/og/work.jpg', alt: t.og.work }}
+>
+  <header class="wrap page-head">
+    <h1>{p.title}</h1>
+    <p class="lead muted">{p.lead}</p>
+  </header>
+
+  <section class="wrap cases" aria-labelledby="studije-title">
+    <h2 id="studije-title">{p.casesTitle}</h2>
+    <ul class="case-list">
+      {
+        cases.map(({ c, cover }) => {
+          const text = pickLang(c.data.text, lang);
+          return (
+            <li>
+              <a class="case-card" href={caseHref(c.id, lang)}>
+                <div class="poster-frame" data-format={cover.data.format}>
+                  <Poster
+                    work={cover}
+                    lang={lang}
+                    widths={[480, 720, 1080]}
+                    sizes="(min-width: 48rem) 30vw, 100vw"
+                  />
+                </div>
+                <span class="case-card__body">
+                  <span class="meta__kind" data-kind={c.data.kind}>
+                    {kindLabel(c.data.kind)}
+                  </span>
+                  <span class="case-card__title">{c.data.title}</span>
+                  <span class="case-card__summary muted">{text.summary}</span>
+                  <span class="case-card__cta" aria-hidden="true">
+                    {p.caseCta} →
+                  </span>
+                </span>
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </section>
+
+  <WorkGrid works={works} lang={lang} id="vsa-dela" title={p.allTitle} dense tagFilter />
+</Base>
+
+<style>
+  .page-head {
+    display: grid;
+    gap: var(--s-4);
+    padding-block: var(--s-8) var(--s-7);
+  }
+  .cases {
+    display: grid;
+    gap: var(--s-6);
+    padding-bottom: var(--section-y);
+    border-bottom: 1px solid var(--line);
+  }
+  .case-list {
+    display: grid;
+    gap: var(--s-7) var(--s-5);
+  }
+  @media (min-width: 48rem) {
+    .case-list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .case-card {
+    display: grid;
+    gap: var(--s-4);
+  }
+  .case-card:hover :global(img) {
+    transform: scale(1.03);
+  }
+  .case-card__body {
+    display: grid;
+    gap: var(--s-2);
+  }
+  .case-card__title {
+    font-family: var(--font-display);
+    font-size: var(--t-h3);
+    font-weight: 900;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  .case-card__summary {
+    font-size: var(--t-sm);
+    max-width: 40ch;
+  }
+  .case-card__cta {
+    margin-top: var(--s-1);
+    font-size: var(--t-sm);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--line-2);
+    text-underline-offset: 0.3em;
+  }
+  .case-card:hover .case-card__cta {
+    text-decoration-color: currentColor;
+  }
+</style>

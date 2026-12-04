@@ -1,0 +1,80 @@
+---
+import Base from '../layouts/Base.astro';
+import { dict, fill, type Lang } from '../i18n';
+import { href } from '../i18n/routes';
+import { SITE } from '../lib/site';
+
+/** Pravilnik o zasebnosti: /zasebnost in /en/privacy iz istega pogleda. */
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = 'sl' } = Astro.props;
+const t = dict[lang];
+const p = t.privacy;
+// Besedila vsebujejo HTML (povezave, poudarki), zato set:html; e-pošta je ena sama
+// vrednost iz src/lib/site.ts.
+const html = (s: string) => fill(s, { email: SITE.email });
+---
+
+<Base title={t.meta.privacy.title} description={t.meta.privacy.description} lang={lang} page={{ key: 'privacy' }}>
+  <article class="wrap policy">
+    <header>
+      <h1>{p.title}</h1>
+      <p class="muted">{p.updated}</p>
+    </header>
+
+    {
+      p.sections.map((s) => (
+        <section>
+          <h2>{s.h}</h2>
+          {s.p.map((x) => (
+            <p set:html={html(x)} />
+          ))}
+          {s.ul && (
+            <ul>
+              {s.ul.map((x) => (
+                <li set:html={html(x)} />
+              ))}
+            </ul>
+          )}
+          {s.after?.map((x) => <p set:html={html(x)} />)}
+        </section>
+      ))
+    }
+
+    <a class="btn btn--ghost" href={href('home', lang)}>{p.back}</a>
+  </article>
+</Base>
+
+<style>
+  .policy {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-7);
+    padding-block: var(--s-8) var(--section-y);
+  }
+  header {
+    display: grid;
+    gap: var(--s-3);
+  }
+  section {
+    display: grid;
+    gap: var(--s-3);
+  }
+  /* Pravilnik ima sedem naslovov: pri velikosti h2 bi kričal. Velikost h4, a
+     ostane h2, da je struktura dokumenta prava (h1 → h2). */
+  h2 {
+    font-size: var(--t-h4);
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    line-height: 1.1;
+  }
+  ul {
+    display: grid;
+    gap: var(--s-2);
+    max-width: 44ch;
+    padding-left: var(--s-5);
+    list-style: disc;
+  }
+</style>

@@ -1,0 +1,118 @@
+---
+import '../styles/fonts.css';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { dict, LANGS, type Lang } from '../i18n';
+import { href, pageHref, type Page } from '../i18n/routes';
+
+// Predobremenitev pisav: podmnožice iz src/assets/fonts/ (scripts/subset-fonts.py).
+// Slovenski naslovi in besedilo potrebujejo latin IN ext (č, š, ž). Vite vrne
+// isti zgoščeni naslov kot url() v fonts.css. Barlow 500 ni predobremenjen:
+// nosi samo povezave v meniju in nogi, ne prvega besedila.
+import bsLatin from '../assets/fonts/bs-latin.woff2?url';
+import bsExt from '../assets/fonts/bs-ext.woff2?url';
+import ba400Latin from '../assets/fonts/barlow-400-latin.woff2?url';
+import ba400Ext from '../assets/fonts/barlow-400-ext.woff2?url';
+import ba600Latin from '../assets/fonts/barlow-600-latin.woff2?url';
+import ba600Ext from '../assets/fonts/barlow-600-ext.woff2?url';
+
+interface Props {
+  title: string;
+  description: string;
+  lang?: Lang;
+  noindex?: boolean;
+  // Sidro obrazca na tej strani (glej Header.astro); privzeto /#kontakt.
+  contact?: string;
+  // Stran v obeh jezikih: hreflang, canonical in preklop jezika v glavi.
+  // Brez nje (404) preklop vodi na domačo stran drugega jezika.
+  page?: Page;
+  // Slika za deljenje (public/og/, 1200 × 630, scripts/make-og.mjs).
+  og?: { image: string; alt: string };
+  // schema.org (src/lib/schema.ts); vgrajeno kot podatki, ne kot skripta.
+  jsonLd?: object;
+}
+
+const { title, description, lang = 'sl', noindex = false, contact, page, og, jsonLd } = Astro.props;
+const t = dict[lang];
+const other: Lang = lang === 'sl' ? 'en' : 'sl';
+const abs = (p: string) => new URL(p, Astro.site).href;
+
+// Canonical je naslov, kakršnega servira Vercel (cleanUrls, brez poševnice na
+// koncu). Astro z build.format »file« poroča /index.html in /zasebnost.html: brez
+// tega bi canonical kazal na /index.html, iskalnik pa bi domačo stran štel za
+// podvojeno vsebino. Domena je vedno živa (site v astro.config).
+const path =
+  Astro.url.pathname
+    .replace(/\/?index\.html$/, '/')
+    .replace(/\.html$/, '')
+    .replace(/(.)\/$/, '$1') || '/';
+const canonical = abs(page ? pageHref(page, lang) : path);
+// x-default je angleška stran: obiskovalec, čigar jezik ni ne slovenščina ne
+// angleščina, dobi angleško (dogovor 3. 12. 2026).
+const alternates = page
+  ? [...LANGS.map((l) => ({ hreflang: l, href: abs(pageHref(page, l)) })), { hreflang: 'x-default', href: abs(pageHref(page, 'en')) }]
+  : [];
+const switchHref = page ? pageHref(page, other) : href('home', other);
+const ogImage = og ?? { image: '/og/home.jpg', alt: t.og.home };
+// </script> v podatkih bi zaprl element: < zapišem kot \u003c (veljaven JSON).
+const ldJson = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : null;
+const preload = [bsLatin, bsExt, ba400Latin, ba400Ext, ba600Latin, ba600Ext];
+---
+
+<!doctype html>
+<html lang={t.htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    {!noindex && alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
+    <meta name="theme-color" content="#0a0a0a" />
+    <meta name="color-scheme" content="dark" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="madebyM" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content={t.ogLocale} />
+    {page && <meta property="og:locale:alternate" content={dict[other].ogLocale} />}
+    {noindex ? null : <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={abs(ogImage.image)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImage.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    {preload.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
+
+    {/* Mora stati PRED slogi in biti vgrajena: vsebina je privzeto vidna, skrijem
+         jo šele, ko JS dokaže, da teče. Zgoščena vrednost SHA-256 te skripte je v
+         vercel.json (script-src); scripts/check-csp.mjs ob gradnji preveri, da
+         se še ujema. Spremeniš eno črko → posodobi hash, sicer CSP tiho ubije JS. */}
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    {ldJson && <script is:inline type="application/ld+json" set:html={ldJson} />}
+  </head>
+  <body>
+    <!--
+      THESIS: The work is the loudest thing on the page. A dark, quiet shell holds the posters; the one loud move is three posters fanned like playing cards. Refuses: stock-photo agency hero, icon-card grids, decoration laid over the work.
+      OWN-WORLD: Near-black ground, off-white text, ash secondary. Big Shoulders Display 900 caps for headings and wordmark, Barlow for text. Sharp corners everywhere. Acid green #84FF00 only on primary actions. No overlays, halftone, grain or gradients on images.
+      STORY: The visitor sees real posters first, believes the studio ships for real clubs (commissions and concepts labelled apart), and starts a project by form, Instagram DM or e-mail.
+      FIRST VIEWPORT: Desktop: copy left (two-tone H1, lead, green CTA plus outline CTA), fan right (Kosi centre, Cuber left, Koželj right). Mobile: fan above centred copy.
+      FORM: brief-pinned by Miha, direction not rolled; seed key: none.
+      FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md
+    -->
+    <a class="skip-link" href="#main">{t.a11y.skip}</a>
+    <Header lang={lang} contact={contact} switchHref={switchHref} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer lang={lang} contact={contact} />
+  </body>
+</html>

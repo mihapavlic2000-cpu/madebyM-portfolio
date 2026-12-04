@@ -1,0 +1,45 @@
+---
+import { dict, type Lang } from '../i18n';
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = 'sl' } = Astro.props;
+const t = dict[lang].about;
+---
+
+{/* Brez fotografije, samo besedilo: Miha, 4. 12. 2026. */}
+<section class="about section" id="o-meni" aria-labelledby="o-meni-title">
+  <div class="wrap grid">
+    <h2 id="o-meni-title">{t.title}</h2>
+
+    <div class="text">
+      {t.paragraphs.map((p, i) => <p class={i === 0 ? 'lead' : 'muted lead'}>{p}</p>)}
+    </div>
+  </div>
+</section>
+
+<style>
+  .about {
+    border-top: 1px solid var(--line);
+  }
+  .grid {
+    display: grid;
+    gap: var(--s-5);
+  }
+  .text {
+    display: grid;
+    align-content: start;
+    gap: var(--s-4);
+  }
+
+  /* Naslov levo, besedilo desno: isti stolpec kot prej, ko je bil levo okvir
+     za fotografijo, zato besedilo ostane v višini drugih razdelkov. */
+  @media (min-width: 56rem) {
+    .grid {
+      grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+      column-gap: var(--s-9);
+    }
+  }
+</style>

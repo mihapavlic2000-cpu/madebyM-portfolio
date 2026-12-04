@@ -1,0 +1,255 @@
+---
+import Logo from './Logo.astro';
+import { dict, type Lang } from '../i18n';
+import { href } from '../i18n/routes';
+
+interface Props {
+  lang?: Lang;
+  // Stran z lastnim obrazcem (/spletne-strani) poda '#kontakt', da gumb ne
+  // vodi na obrazec domače strani z drugačnim uvodom in ceno grafike.
+  contact?: string;
+  // Ista stran v drugem jeziku (Base.astro ga izračuna iz `page`).
+  switchHref?: string;
+}
+
+const { lang = 'sl', contact: contactOverride, switchHref } = Astro.props;
+const t = dict[lang];
+const sw = t.langSwitch;
+
+// Povezave na strani, ki jih še ni, href() preusmeri na sidro (glej routes.ts).
+const links = [
+  { label: t.nav.work, href: href('work', lang) },
+  { label: t.nav.websites, href: href('websites', lang) },
+  { label: t.nav.about, href: href('about', lang) },
+];
+const contact = contactOverride ?? href('contact', lang);
+---
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href={href('home', lang)} aria-label={t.brand.homeLabel}>
+      <Logo />
+      <span class="brand__word">madeby<span class="brand__m">M</span></span>
+    </a>
+
+    {/* Namizje: povezave v vrsti. Dva izpisa menija (ta in element details spodaj)
+         sta namerna: details se ne da s samim CSS prisiliti odprt, vsak izpis
+         pa je z display:none izvzet tudi iz bralnika zaslona. */}
+    <div class="end">
+    <nav class="nav" aria-label={t.nav.label}>
+      <ul>
+        {links.map((l) => (
+          <li><a href={l.href}>{l.label}</a></li>
+        ))}
+      </ul>
+      <a class="btn btn--primary btn--sm" href={contact}>{t.nav.cta}</a>
+    </nav>
+
+    {/* Telefon: details deluje brez JavaScripta; skripta samo zapre meni ob
+         kliku na povezavo, Escape in kliku zunaj. */}
+    <details class="menu" data-menu>
+      <summary>
+        <span>{t.nav.menu}</span>
+        <span class="menu__icon" aria-hidden="true"></span>
+      </summary>
+      <nav class="menu__panel" aria-label={t.nav.label}>
+        <ul>
+          {links.map((l) => (
+            <li><a href={l.href}>{l.label}</a></li>
+          ))}
+        </ul>
+        <a class="btn btn--primary" href={contact}>{t.nav.cta}</a>
+      </nav>
+    </details>
+
+    {/* Preklop jezika: vidno na obeh širinah, zato izven menija. Kratica (EN/SL)
+         je v ciljnem jeziku, lang da pravilno izgovorjavo. Dostopno ime se ZAČNE
+         z vidno kratico (WCAG 2.5.3: kdor reče »klikni EN«, mora zadeti). */}
+    {switchHref && (
+      <a class="lang" href={switchHref} hreflang={sw.lang} lang={sw.lang} aria-label={`${sw.short}, ${sw.label}`}>
+        {sw.short}
+      </a>
+    )}
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--ink);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-5);
+    min-height: var(--header-h);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    font-family: var(--font-display);
+    /* Znak je na lestvici (isto kot v nogi), ne lastna velikost: 28 px ob
+       h3 = 27,9 px pri 768 px je bil par velikosti z razmerjem 1,004. */
+    font-size: var(--t-h3);
+    line-height: 1;
+    letter-spacing: 0.01em;
+    color: var(--paper);
+    text-decoration: none;
+  }
+  .brand :global(.logo) {
+    height: 0.8em;
+  }
+  /* »madeby« lažji, »M« najtežji: znak je M, ne celo ime. Brez ležečega reza. */
+  .brand__word {
+    font-weight: 700;
+  }
+  .brand__m {
+    font-weight: 900;
+  }
+
+  .end {
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+  }
+  .lang {
+    display: inline-grid;
+    place-items: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    color: var(--ash);
+    font-size: var(--t-sm);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    transition: color var(--dur);
+  }
+  .lang:hover {
+    color: var(--paper);
+  }
+  .nav {
+    display: none;
+  }
+  .nav ul {
+    display: flex;
+    gap: var(--s-6);
+  }
+  .nav a:not(.btn) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--ash);
+    font-size: var(--t-sm);
+    font-weight: 500;
+    text-decoration: none;
+    transition: color var(--dur);
+  }
+  .nav a:not(.btn):hover {
+    color: var(--paper);
+  }
+
+  .menu summary {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-3);
+    min-height: 2.75rem;
+    padding: 0 var(--s-1);
+    font-size: var(--t-sm);
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+  }
+  .menu summary::-webkit-details-marker {
+    display: none;
+  }
+  .menu__icon {
+    position: relative;
+    width: 1.125rem;
+    height: 0.625rem;
+    border-block: 2px solid currentColor;
+  }
+  .menu[open] .menu__icon {
+    border-bottom-color: transparent;
+  }
+  .menu[open] .menu__icon::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 2px;
+    margin-top: -1px;
+    background: currentColor;
+  }
+  .menu__panel {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    display: grid;
+    gap: var(--s-5);
+    padding: var(--s-4) var(--gutter) var(--s-6);
+    background: var(--ink);
+    border-bottom: 1px solid var(--line);
+  }
+  .menu__panel a:not(.btn) {
+    display: block;
+    padding: var(--s-3) 0;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--font-display);
+    font-size: var(--t-h3);
+    font-weight: 900;
+    letter-spacing: 0.01em;
+    line-height: 1.1;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  .menu__panel .btn {
+    width: 100%;
+  }
+
+  @media (min-width: 56rem) {
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: var(--s-6);
+    }
+    .menu {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLDetailsElement>('[data-menu]').forEach((menu) => {
+    const summary = menu.querySelector<HTMLElement>('summary');
+    const close = () => {
+      menu.open = false;
+    };
+
+    menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menu.open) {
+        close();
+        summary?.focus();
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (menu.open && !menu.contains(e.target as Node)) close();
+    });
+
+    // Ob prehodu na širši zaslon meni ne sme ostati odprt za naslednjo vrnitev.
+    window.matchMedia('(min-width: 56rem)').addEventListener('change', (q) => {
+      if (q.matches) close();
+    });
+  });
+</script>

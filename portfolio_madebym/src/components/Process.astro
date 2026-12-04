@@ -1,0 +1,62 @@
+---
+import { dict, type Lang } from '../i18n';
+
+interface Props {
+  lang?: Lang;
+  // Druga stran (npr. /spletne-strani) poda svoj naslov in korake.
+  content?: { title: string; steps: { title: string; text: string }[] };
+}
+
+const { lang = 'sl', content } = Astro.props;
+const t = content ?? dict[lang].process;
+---
+
+<section class="process section" id="postopek" aria-labelledby="postopek-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="postopek-title">{t.title}</h2>
+    </div>
+
+    {/* Zaporedje nosi informacijo (brief → osnutek → datoteke), zato številke.
+         Številka je okrasna (aria-hidden); vrstni red že pove seznam ol. */}
+    <ol class="steps" role="list">
+      {t.steps.map((s, i) => (
+        <li class="step">
+          <span class="step__n" aria-hidden="true">{i + 1}</span>
+          <h3>{s.title}</h3>
+          <p class="muted">{s.text}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .process {
+    border-top: 1px solid var(--line);
+  }
+  .steps {
+    display: grid;
+    gap: var(--s-7);
+  }
+  .step {
+    display: grid;
+    align-content: start;
+    gap: var(--s-3);
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--line-2);
+  }
+  .step__n {
+    font-family: var(--font-display);
+    font-size: var(--t-h3);
+    font-weight: 900;
+    line-height: 1;
+    color: var(--ash);
+  }
+  @media (min-width: 48rem) {
+    .steps {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-6);
+    }
+  }
+</style>

@@ -1,0 +1,476 @@
+---
+import { getImage } from 'astro:assets';
+import Poster from './Poster.astro';
+import { altOf, type Work } from '../lib/work';
+import { dict, type Lang } from '../i18n';
+import { caseHref } from '../i18n/routes';
+
+/**
+ * Mreža del z (a) filtrom Naročila / Koncepti in (b) povečavo v <dialog>.
+ * Oboje je izboljšava: brez JS je filter skrit, povezava na plakat pa odpre
+ * veliko sliko neposredno. Oznaka »Naročilo« / »Koncept« je POD sliko, nikoli
+ * čez njo, in je pravna izjava (glej src/content.config.ts).
+ *
+ * Ista komponenta izriše izbor na domači strani in vsa dela na /delo; na eni
+ * strani je lahko samo ena (skripta poišče prvi [data-work]).
+ */
+interface Props {
+  works: Work[];
+  lang?: Lang;
+  id?: string;
+  title?: string;
+  note?: string;
+  // Povezava pod mrežo (domača stran → /delo).
+  more?: { href: string; label: string };
+  // Štirje stolpci na širokem zaslonu: za dolg seznam na /delo.
+  dense?: boolean;
+  // Druga skupina filtrov po oznakah (Matchday, Športnik …): samo na /delo.
+  tagFilter?: boolean;
+}
+
+const { works, lang = 'sl', id = 'delo', more, dense = false, tagFilter = false } = Astro.props;
+const t = dict[lang].work;
+const title = Astro.props.title ?? t.title;
+const note = Astro.props.note ?? t.note;
+const titleId = `${id}-title`;
+
+// Velika različica za povečavo, izpeljana ob gradnji; povezava na ploščici kaže nanjo.
+const items = await Promise.all(
+  works.map(async (work) => {
+    const mid = await getImage({ src: work.data.image, width: 720, format: 'webp', quality: 82 });
+    const full = await getImage({ src: work.data.image, width: 1080, format: 'webp', quality: 86 });
+    return { work, mid: mid.src, full: full.src };
+  }),
+);
+
+const nClient = works.filter((w) => w.data.kind === 'client').length;
+const nConcept = works.length - nClient;
+// Filter ima smisel samo, če sta na voljo obe vrsti.
+const showFilter = nClient > 0 && nConcept > 0;
+const kindLabel = (k: 'client' | 'concept') => (k === 'client' ? t.kindClient : t.kindConcept);
+// Oznake brez del se ne pokažejo (gumb, ki skrije vse, je mrtev nadzor).
+const tagCounts = (Object.keys(t.tags) as (keyof typeof t.tags)[])
+  .map((tag) => ({ tag, n: works.filter((w) => w.data.tags.includes(tag)).length }))
+  .filter((x) => x.n > 0);
+---
+
+<section
+  class="work section"
+  id={id}
+  aria-labelledby={titleId}
+  data-work
+  data-status={t.status}
+  data-count={t.lightbox.count}
+>
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id={titleId}>{title}</h2>
+      <p class="muted">{note}</p>
+
+      {showFilter && (
+        <div class="filter" role="group" aria-label={t.filterLabel}>
+          <button type="button" class="chip" aria-pressed="true" data-filter="all">
+            {t.filterAll}<span class="chip__n">{works.length}</span>
+          </button>
+          <button type="button" class="chip" aria-pressed="false" data-filter="client">
+            {t.filterClient}<span class="chip__n">{nClient}</span>
+          </button>
+          <button type="button" class="chip" aria-pressed="false" data-filter="concept">
+            {t.filterConcept}<span class="chip__n">{nConcept}</span>
+          </button>
+        </div>
+      )}
+      {tagFilter && tagCounts.length > 1 && (
+        <div class="filter" role="group" aria-label={t.tagLabel}>
+          {tagCounts.map(({ tag, n }) => (
+            <button type="button" class="chip chip--tag" aria-pressed="false" data-tag={tag}>
+              {t.tags[tag]}<span class="chip__n">{n}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      <p class="sr-only" role="status" data-status-live></p>
+    </div>
+
+    <ul class:list={['grid', { 'grid--dense': dense }]}>
+      {items.map(({ work, mid, full }) => (
+        <li class="tile" data-kind={work.data.kind} data-tags={work.data.tags.join(' ')}>
+          <a
+            class="tile__link"
+            href={full}
+            data-mid={mid}
+            data-full={full}
+            data-format={work.data.format}
+            data-alt={altOf(work, lang)}
+            data-title={work.data.title}
+            data-kind-label={kindLabel(work.data.kind)}
+          >
+            <div class="poster-frame" data-format={work.data.format}>
+              <Poster
+                work={work}
+                lang={lang}
+                widths={dense ? [320, 480, 720] : [320, 480, 720, 1080]}
+                sizes={
+                  dense
+                    ? '(min-width: 128rem) 15vw, (min-width: 96rem) 18vw, (min-width: 64rem) 22vw, (min-width: 40rem) 30vw, 50vw'
+                    : '(min-width: 40rem) 30vw, 50vw'
+                }
+              />
+            </div>
+          </a>
+          <p class="meta">
+            <span class="meta__title">{work.data.title}</span>
+            <span class="meta__kind" data-kind={work.data.kind}>{kindLabel(work.data.kind)}</span>
+            {work.data.case && (
+              <a class="link meta__case" href={caseHref(work.data.case.id, lang)}>
+                {t.caseLink}
+              </a>
+            )}
+          </p>
+        </li>
+      ))}
+    </ul>
+
+    {/* Prazen izbor (npr. Naročila + Rebrand): mreža brez besedila bi bila videti pokvarjena. */}
+    <p class="empty muted" data-empty hidden>{t.empty}</p>
+
+    {more && (
+      <p class="more">
+        <a class="btn btn--ghost" href={more.href}>{more.label}</a>
+      </p>
+    )}
+  </div>
+
+  <dialog class="lightbox" aria-label={t.lightbox.label} data-lightbox>
+    <button type="button" class="lb-btn lb-close" aria-label={t.lightbox.close} data-lb-close>
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg>
+    </button>
+    <button type="button" class="lb-btn lb-prev" aria-label={t.lightbox.prev} data-lb-prev>
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 4l-8 8 8 8" /></svg>
+    </button>
+    <button type="button" class="lb-btn lb-next" aria-label={t.lightbox.next} data-lb-next>
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4l8 8-8 8" /></svg>
+    </button>
+    <figure class="lb-figure">
+      <img class="lb-img" alt="" data-lb-img />
+      <figcaption class="lb-cap">
+        <span class="lb-title" data-lb-title></span>
+        <span class="lb-kind" data-lb-kind></span>
+        <span class="lb-count" data-lb-count></span>
+      </figcaption>
+    </figure>
+  </dialog>
+</section>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-5) var(--s-3);
+  }
+  @media (min-width: 40rem) {
+    .grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-6) var(--s-5);
+    }
+  }
+  /* Mreža vseh del (/delo) na polni širini dobi stolpce, da plakat ostane
+     ~300–420 px. Izbrano delo na domači strani ostane v treh stolpcih:
+     devet del = tri polne vrstice, in tam je velik plakat namen. */
+  @media (min-width: 64rem) {
+    .grid--dense {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 96rem) {
+    .grid--dense {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 128rem) {
+    .grid--dense {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+  .more {
+    margin-top: var(--s-7);
+  }
+  .empty {
+    padding-block: var(--s-6);
+  }
+
+  .tile__link {
+    display: block;
+    cursor: zoom-in;
+  }
+  .tile__link:hover :global(img) {
+    transform: scale(1.03);
+  }
+
+  .meta {
+    display: grid;
+    gap: 2px;
+    margin-top: var(--s-3);
+    max-width: none;
+  }
+  .meta__title {
+    font-size: var(--t-sm);
+    font-weight: 500;
+    line-height: 1.35;
+  }
+  /* Povezava na študijo: dotikalna tarča vsaj 24 px (WCAG 2.2, 2.5.8). */
+  .meta__case {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.5rem;
+    margin-top: 2px;
+    font-size: var(--t-xs);
+    font-weight: 600;
+  }
+
+  /* ── Filter: brez JS je skrit (nadzor, ki dela samo z JS, ne sme biti mrtev) ── */
+  .filter {
+    display: none;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+  :global(html.js) .filter {
+    display: flex;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    min-height: 2.75rem;
+    padding: 0 var(--s-4);
+    border: 1px solid var(--line-2);
+    border-radius: 0;
+    background: transparent;
+    color: var(--paper);
+    font-size: var(--t-sm);
+    font-weight: 600;
+    transition:
+      background-color var(--dur),
+      border-color var(--dur),
+      color var(--dur);
+  }
+  .chip__n {
+    color: var(--ash);
+    font-weight: 500;
+  }
+  .chip:hover {
+    border-color: var(--paper);
+  }
+  .chip[aria-pressed='true'] {
+    background: var(--paper);
+    border-color: var(--paper);
+    color: var(--ink);
+  }
+  .chip[aria-pressed='true'] .chip__n {
+    color: var(--ink);
+  }
+
+  /* ── Povečava ───────────────────────────────────────────────────────────── */
+  :global(html:has(.lightbox[open])) {
+    overflow: hidden;
+  }
+  .lightbox {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--paper);
+  }
+  .lightbox::backdrop {
+    background: rgb(0 0 0 / 0.94);
+  }
+  .lightbox[open] {
+    display: grid;
+    place-items: center;
+  }
+  .lb-figure {
+    display: grid;
+    gap: var(--s-3);
+    justify-items: center;
+  }
+  /* Širina je določena z OBEMA mejama (širina in višina zaslona), višina sledi
+     razmerju: okvir je pravilen še pred koncem nalaganja slike. */
+  .lb-img {
+    width: min(92vw, calc((100svh - 7rem) * 0.8), 56rem);
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: contain;
+    background: var(--ink-2);
+  }
+  /* Pokončen plakat (9:16) v povečavi: cel, brez sivih pasov. */
+  .lb-img[data-format='story'] {
+    width: min(92vw, calc((100svh - 7rem) * 0.5625), 40rem);
+    aspect-ratio: 9 / 16;
+  }
+  .lb-cap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: var(--s-1) var(--s-4);
+    font-size: var(--t-sm);
+  }
+  .lb-title {
+    font-weight: 600;
+  }
+  .lb-kind,
+  .lb-count {
+    color: var(--ash);
+    font-size: var(--t-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .lb-btn {
+    position: absolute;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    padding: 0;
+    border: 1px solid var(--line-2);
+    border-radius: 0;
+    background: var(--ink);
+    color: var(--paper);
+    transition: border-color var(--dur);
+  }
+  .lb-btn:hover {
+    border-color: var(--paper);
+  }
+  .lb-close {
+    top: var(--s-4);
+    right: var(--s-4);
+  }
+  .lb-prev,
+  .lb-next {
+    bottom: var(--s-4);
+  }
+  .lb-prev {
+    left: var(--s-4);
+  }
+  .lb-next {
+    right: var(--s-4);
+  }
+  @media (min-width: 48rem) {
+    .lb-prev,
+    .lb-next {
+      top: 50%;
+      bottom: auto;
+      margin-top: -1.5rem;
+    }
+  }
+</style>
+
+<script>
+  import { fill } from '../lib/fill';
+
+  const root = document.querySelector<HTMLElement>('[data-work]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const dialog = root.querySelector<HTMLDialogElement>('[data-lightbox]')!;
+    const img = dialog.querySelector<HTMLImageElement>('[data-lb-img]')!;
+    const titleEl = dialog.querySelector<HTMLElement>('[data-lb-title]')!;
+    const kindEl = dialog.querySelector<HTMLElement>('[data-lb-kind]')!;
+    const countEl = dialog.querySelector<HTMLElement>('[data-lb-count]')!;
+    const tiles = Array.from(root.querySelectorAll<HTMLElement>('.tile'));
+    const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+    const tagChips = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-tag]'));
+    const empty = root.querySelector<HTMLElement>('[data-empty]');
+    let kind = 'all';
+    let tag: string | null = null;
+    const live = root.querySelector<HTMLElement>('[data-status-live]');
+    const statusTpl = root.dataset.status ?? '{n}';
+    const countTpl = root.dataset.count ?? '{i} / {n}';
+
+    let index = 0; // mesto med VIDNIMI ploščicami
+    let opener: HTMLElement | null = null;
+
+    const visible = () => tiles.filter((t) => !t.hidden);
+    const linkOf = (tile: HTMLElement) => tile.querySelector<HTMLAnchorElement>('.tile__link')!;
+
+    // ── Filter ──────────────────────────────────────────────────────────────
+    // Vrsta (Vse / Naročila / Koncepti) IN oznaka (ena ali nobena) se seštejeta.
+    function apply() {
+      tiles.forEach((t) => {
+        const okKind = kind === 'all' || t.dataset.kind === kind;
+        const okTag = !tag || (t.dataset.tags ?? '').split(' ').includes(tag);
+        t.hidden = !(okKind && okTag);
+      });
+      const n = visible().length;
+      if (empty) empty.hidden = n > 0;
+      if (live) live.textContent = n > 0 ? fill(statusTpl, { n }) : (empty?.textContent ?? '');
+    }
+    chips.forEach((chip) =>
+      chip.addEventListener('click', () => {
+        kind = chip.dataset.filter ?? 'all';
+        chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+        apply();
+      }),
+    );
+    tagChips.forEach((chip) =>
+      chip.addEventListener('click', () => {
+        tag = tag === chip.dataset.tag ? null : (chip.dataset.tag ?? null);
+        tagChips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.tag === tag)));
+        apply();
+      }),
+    );
+
+    // ── Povečava ────────────────────────────────────────────────────────────
+    function show(i: number) {
+      const list = visible();
+      index = (i + list.length) % list.length;
+      const a = linkOf(list[index]);
+      const story = a.dataset.format === 'story';
+      img.dataset.format = story ? 'story' : 'post';
+      img.srcset = `${a.dataset.mid} 720w, ${a.dataset.full} 1080w`;
+      // Enako kot width v .lb-img (in .lb-img[data-format='story']).
+      img.sizes = story
+        ? 'min(92vw, calc((100svh - 7rem) * 0.5625), 40rem)'
+        : 'min(92vw, calc((100svh - 7rem) * 0.8), 56rem)';
+      img.src = a.dataset.mid ?? '';
+      img.alt = a.dataset.alt ?? '';
+      titleEl.textContent = a.dataset.title ?? '';
+      kindEl.textContent = a.dataset.kindLabel ?? '';
+      countEl.textContent = fill(countTpl, { i: index + 1, n: list.length });
+    }
+
+    tiles.forEach((tile) =>
+      linkOf(tile).addEventListener('click', (e) => {
+        e.preventDefault(); // brez JS povezava odpre sliko neposredno
+        opener = e.currentTarget as HTMLElement;
+        show(visible().indexOf(tile));
+        dialog.showModal();
+      }),
+    );
+
+    dialog.querySelector('[data-lb-close]')!.addEventListener('click', () => dialog.close());
+    dialog.querySelector('[data-lb-prev]')!.addEventListener('click', () => show(index - 1));
+    dialog.querySelector('[data-lb-next]')!.addEventListener('click', () => show(index + 1));
+
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') show(index - 1);
+      if (e.key === 'ArrowRight') show(index + 1);
+    });
+    // Klik na ozadje zapre; klik na sliko, napis ali gumbe ne.
+    dialog.addEventListener('click', (e) => {
+      if (!(e.target as HTMLElement).closest('.lb-figure, .lb-btn')) dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+      img.removeAttribute('src'); // prazen src bi se razrešil v naslov strani
+      img.removeAttribute('srcset');
+      opener?.focus();
+    });
+  }
+</script>

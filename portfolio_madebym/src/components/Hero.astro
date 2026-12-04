@@ -1,0 +1,202 @@
+---
+import Poster from './Poster.astro';
+import { getHeroTrio } from '../lib/work';
+import { dict, type Lang } from '../i18n';
+import { href } from '../i18n/routes';
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = 'sl' } = Astro.props;
+const t = dict[lang].hero;
+const trio = await getHeroTrio();
+
+// Kosi na sredini (najvišje), Cuber levo, Koželj desno. Vrstni red v DOM-u je
+// levo → sredina → desno; z-index in kot sta v CSS.
+const cards = [
+  { pos: 'left', work: trio.left },
+  { pos: 'center', work: trio.center },
+  { pos: 'right', work: trio.right },
+] as const;
+
+// Širina kartice: do 56rem min(50vw, 320px), nato min(24vw, 340px). Enako kot --w
+// v CSS: ob spremembi ene spremeni drugo, sicer brskalnik izbere napačno sliko.
+const sizes = '(min-width: 100rem) min(20vw, 400px), (min-width: 56rem) min(24vw, 340px), min(50vw, 320px)';
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap grid">
+    <div class="copy">
+      <h1 id="hero-title">{t.title} <span class="dim">{t.titleDim}</span></h1>
+      <p class="lead">{t.lead}</p>
+      <div class="cta">
+        <a class="btn btn--primary" href={href('contact', lang)}>{t.ctaPrimary}</a>
+        <a class="btn btn--ghost" href={href('work', lang)}>{t.ctaSecondary}</a>
+      </div>
+    </div>
+
+    {/* Pahljača treh plakatov kot karte v roki. Vrtišče je pod kartami, zato se
+         zunanji karti odmakneta in spustita (krožni lok), sredinska ostane
+         najvišja in cela vidna. Brez prekritij na slikah: ločitev dajeta senca
+         in 1 px rob IZVEN slike. */}
+    <div class="stage">
+      <div class="fan" role="group" aria-label={t.fanLabel}>
+        {cards.map(({ pos, work }) => (
+          <div class={`card card--${pos}`}>
+            <div class="poster-frame">
+              <Poster
+                work={work}
+                image={work.data.heroImage}
+                lang={lang}
+                widths={[240, 360, 480, 720]}
+                sizes={sizes}
+                loading="eager"
+                fetchpriority={pos === 'center' ? 'high' : undefined}
+                quality={78}
+              />
+            </div>
+          </div>
+        ))}
+      </div>
+      <p class="caption muted">{t.fanCaption}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    /* Zunanji karti sta na telefonu nekaj pikslov širši od zaslona; clip ne
+       naredi drsnika in ne uvede drugega drsnega vsebnika (hidden bi). */
+    overflow-x: clip;
+    padding-top: var(--s-6);
+    padding-bottom: var(--section-y);
+  }
+  .grid {
+    display: grid;
+    gap: var(--s-7);
+    align-items: center;
+  }
+
+  /* Telefon: pahljača nad besedilom. V DOM-u je H1 prvi (bralniki zaslona,
+     iskalniki), na zaslonu je prvo delo. */
+  .stage {
+    order: -1;
+  }
+  .copy {
+    display: grid;
+    justify-items: center;
+    gap: var(--s-5);
+    text-align: center;
+  }
+  .dim {
+    color: var(--ash);
+  }
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--s-3);
+    margin-top: var(--s-2);
+  }
+
+  /* ── Pahljača ───────────────────────────────────────────────────────────
+     --w je širina ene karte. Vrtišče leži 2,4 širine pod središčem karte, zato
+     kot 10° odmakne zunanjo karto za ~0,42 w in jo spusti za ~0,04 w.
+     Izmerjeni obseg: širina ±1,02 w, višina 1,41 w od najvišjega do najnižjega
+     vogala. Vrednosti so izračunane (vrtenje ogliščnih točk okoli vrtišča), ne
+     ugibane: pri spremembi kota ali razdalje jih preračunaj. */
+  .fan {
+    /* Strop 20rem: pri 768 px je 50vw dal kartice po 384 px in visino strani
+       1100 px (naslov in gumb pod pregibom). */
+    --w: min(50vw, 20rem);
+    --tilt: 10deg;
+    position: relative;
+    width: 100%;
+    height: calc(var(--w) * 1.42);
+    margin-inline: auto;
+  }
+  .card {
+    position: absolute;
+    top: calc(var(--w) * 0.04);
+    left: 50%;
+    width: var(--w);
+    margin-left: calc(var(--w) / -2);
+    transform-origin: 50% calc(50% + var(--w) * 2.4);
+    transform: rotate(var(--a, 0deg));
+    box-shadow: 0 1.25rem 2.5rem rgb(0 0 0 / 0.55);
+    outline: 1px solid var(--line);
+    /* Edini avtorski trenutek strani: karte se ob nalaganju razpro iz sklada.
+       Samo transform — vsebina je vidna ves čas, tudi če animacija ne steče. */
+    animation: fan-open 0.95s var(--ease-out) 0.15s backwards;
+    transition:
+      transform 0.6s var(--ease-out),
+      translate 0.6s var(--ease-out);
+  }
+  .card--left {
+    --a: calc(var(--tilt) * -1);
+    z-index: 1;
+  }
+  .card--center {
+    --a: 0deg;
+    z-index: 3;
+  }
+  .card--right {
+    --a: var(--tilt);
+    z-index: 2;
+  }
+  @keyframes fan-open {
+    from {
+      transform: rotate(0deg);
+    }
+  }
+
+  .caption {
+    margin: var(--s-5) auto 0;
+    max-width: none;
+    text-align: center;
+    font-size: var(--t-sm);
+  }
+
+  @media (min-width: 56rem) {
+    .hero {
+      padding-top: var(--s-7);
+    }
+    .grid {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: var(--s-8);
+      min-height: min(48rem, calc(100svh - var(--header-h) - var(--s-8)));
+    }
+    .stage {
+      order: 0;
+    }
+    .copy {
+      justify-items: start;
+      text-align: left;
+    }
+    .cta {
+      justify-content: flex-start;
+    }
+    .fan {
+      --w: min(24vw, 21.25rem);
+    }
+  }
+  /* Na polni širini je stolpec pahljače pri 1600 px ~660 px, pri 1920 ~790 px.
+     Pahljača sega ±1,02 w, zato 20vw (strop 25rem) ostane v stolpcu. */
+  @media (min-width: 100rem) {
+    .fan {
+      --w: min(20vw, 25rem);
+    }
+  }
+
+  /* Ob prehodu miške nad pahljačo se karte odpro še bolj. Samo naprave z miško;
+     na telefonu bi sticky hover pustil pahljačo zaprto na pol. */
+  @media (hover: hover) and (min-width: 56rem) {
+    .fan:hover {
+      --tilt: 13deg;
+    }
+    .fan:hover .card--center {
+      translate: 0 -0.5rem;
+    }
+  }
+</style>

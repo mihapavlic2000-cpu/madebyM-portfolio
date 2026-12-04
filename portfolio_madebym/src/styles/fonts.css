@@ -1,0 +1,119 @@
+/* Pisavi gostujeta na lastnem strežniku. Nobenega Googla: obisk ne razkrije
+   naslova IP tretji osebi in zasebnost ga ne omenja.
+
+   Datoteke v src/assets/fonts/ so PODMNOŽICE datotek @fontsource
+   (scripts/subset-fonts.py): samo znaki slovenske in angleške strani, brez
+   glifov za ulomke in tabelarične številke. Izmerjeno 4. 12. 2026: šest
+   predobremenjenih datotek 135 KB → 102 KB, vseh osem 171 KB → 130 KB.
+   unicode-range spodaj mora biti ISTI kot obsega LATIN in EXT v skripti.
+
+   Dve datoteki na težo: »latin« (ASCII, Latin-1, ločila, €) in »ext« (Latin
+   Extended-A: č, š, ž, ć, đ …). Slovenska stran potrebuje oba; brskalnik
+   naloži drugega šele, ko na strani najde znak iz njegovega obsega.
+
+   Big Shoulders Display je spremenljiva (ena datoteka za vse teže). Barlow je
+   statična: samo 400, 500 in 600, ker besedilo drugih ne uporablja; težje teže
+   so samo v Big Shoulders. Ležečega reza ni: ne uporabljaj italic, sicer
+   brskalnik pokončni rez le nagne (Big Shoulders ležečega reza sploh nima).
+
+   Barlow je zamenjal Inter 3. 12. 2026 na Mihino zahtevo. */
+
+/* Big Shoulders Display — naslovi in znak */
+@font-face {
+  font-family: 'Big Shoulders Display';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../assets/fonts/bs-latin.woff2') format('woff2');
+  unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+20AC, U+2122;
+}
+@font-face {
+  font-family: 'Big Shoulders Display';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../assets/fonts/bs-ext.woff2') format('woff2');
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-017F, U+0218-021B;
+}
+
+/* Barlow — besedilo (400 · 500 · 600) */
+@font-face {
+  font-family: 'Barlow';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/barlow-400-latin.woff2') format('woff2');
+  unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+20AC, U+2122;
+}
+@font-face {
+  font-family: 'Barlow';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/barlow-400-ext.woff2') format('woff2');
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-017F, U+0218-021B;
+}
+@font-face {
+  font-family: 'Barlow';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../assets/fonts/barlow-500-latin.woff2') format('woff2');
+  unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+20AC, U+2122;
+}
+@font-face {
+  font-family: 'Barlow';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../assets/fonts/barlow-500-ext.woff2') format('woff2');
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-017F, U+0218-021B;
+}
+@font-face {
+  font-family: 'Barlow';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../assets/fonts/barlow-600-latin.woff2') format('woff2');
+  unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+20AC, U+2122;
+}
+@font-face {
+  font-family: 'Barlow';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../assets/fonts/barlow-600-ext.woff2') format('woff2');
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-017F, U+0218-021B;
+}
+
+/* ── Nadomestni pisavi z merami prave ─────────────────────────────────────
+   Dokler se Barlow in Big Shoulders ne naložita (font-display: swap), je
+   besedilo v sistemski pisavi. Brez prilagoditve se ob zamenjavi vrstice
+   prelomijo drugače in stran poskoči. Mere so IZRAČUNANE iz datotek
+   (fontTools, 4. 12. 2026), ne ocenjene:
+     size-adjust   = povprečna širina znaka prave / nadomestne pisave, utežena
+                     s pogostostjo črk v besedilih strani (sl.ts + en.ts)
+     ascent/descent = mere prave pisave (hhea) / size-adjust
+   Big Shoulders je merjena pri teži 900 na velikih črkah (naslovi so v
+   velikih črkah). Arial in Arial Narrow sta na Windows in macOS; kjer ju ni
+   (Android), velja naslednja pisava v skladu, brez prilagoditve.
+   font-weight 100 900: nadomestna datoteka velja za vse teže, sicer bi
+   brskalnik krepko Arial Narrow Bold še umetno odebelil. */
+@font-face {
+  font-family: 'Barlow Fallback';
+  src: local('Arial'), local('ArialMT');
+  font-weight: 100 900;
+  size-adjust: 94.09%;
+  ascent-override: 106.28%;
+  descent-override: 21.26%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Big Shoulders Fallback';
+  src: local('Arial Narrow Bold'), local('ArialNarrow-Bold');
+  font-weight: 100 900;
+  size-adjust: 83.98%;
+  ascent-override: 117.17%;
+  descent-override: 25.36%;
+  line-gap-override: 0%;
+}

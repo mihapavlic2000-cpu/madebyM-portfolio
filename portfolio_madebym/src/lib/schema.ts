@@ -41,7 +41,8 @@ export function studio(lang: Lang) {
     logo: abs('/apple-touch-icon.png'),
     email: SITE.email,
     telephone: SITE.phoneIntl,
-    address: { '@type': 'PostalAddress', addressLocality: 'Novo mesto', addressCountry: 'SI' },
+    // Brez kraja (Miha, 5. 12. 2026) in brez ulice (ni podana): samo država.
+    address: { '@type': 'PostalAddress', addressCountry: 'SI' },
     founder: person(lang),
     sameAs: [SITE.instagram, SITE.tiktok],
   };
@@ -58,7 +59,6 @@ export function websiteService(lang: Lang) {
     url: abs(href('websites', lang)),
     description: t.meta.websites.description,
     provider: { '@id': STUDIO_ID },
-    areaServed: { '@type': 'City', name: 'Novo mesto' },
     offers: {
       '@type': 'Offer',
       name: label,

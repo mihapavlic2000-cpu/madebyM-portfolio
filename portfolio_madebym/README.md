@@ -1,6 +1,6 @@
 # madebyM — portfolio
 
-Sports graphics and websites by Miha Pavlic, Novo mesto, Slovenia.
+Sports graphics and websites by Miha Pavlic, Slovenia.
 Live at [www.madebymstudio.com](https://www.madebymstudio.com/).
 
 Static [Astro](https://astro.build/) site, deployed on Vercel. Slovenian at `/`,

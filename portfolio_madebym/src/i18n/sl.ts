@@ -39,9 +39,9 @@ export const sl = {
 
   meta: {
     home: {
-      title: 'madebyM | Športne grafike in spletne strani, Novo mesto',
+      title: 'madebyM | Športne grafike in spletne strani',
       description:
-        `Plakati za športne klube in športnike ter spletne strani za lokalna podjetja. Oblikovalec Miha Pavlic, Novo mesto. Posamezna grafika ${fmt(PRICES.graphic)}.`,
+        `Plakati za športne klube in športnike ter spletne strani za lokalna podjetja. Oblikovalec Miha Pavlic. Posamezna grafika ${fmt(PRICES.graphic)}.`,
     },
     privacy: {
       title: 'Zasebnost | madebyM',
@@ -59,12 +59,12 @@ export const sl = {
     },
     // {title} zapolni stran študije; opis je uvod študije.
     caseTitle: '{title} | Študija primera | madebyM',
-    // Glavna lokalna pristajalna stran (brief): »izdelava spletnih strani« +
-    // »Novo mesto« v naslovu in opisu. Opis ≤ 160 znakov.
+    // »Izdelava spletnih strani« v naslovu in opisu. Kraja ni: »Novo mesto« je
+    // Miha 5. 12. 2026 odstranil iz naslovov, opisov in JSON-LD. Opis ≤ 160 znakov.
     websites: {
-      title: 'Izdelava spletnih strani Novo mesto | madebyM',
+      title: 'Izdelava spletnih strani | madebyM',
       description:
-        `Spletne strani za obrtnike, gostilne, trenerje in druga lokalna podjetja v Novem mestu. Prilagojene telefonu, hitre in pravno urejene. Osnovna stran ${fmt(PRICES.website)}.`,
+        `Spletne strani za obrtnike, gostilne, trenerje in druga lokalna podjetja. Prilagojene telefonu, hitre in pravno urejene. Osnovna stran ${fmt(PRICES.website)}.`,
     },
   },
 

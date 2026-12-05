@@ -34,8 +34,8 @@ export const en: Dict = {
 
   meta: {
     home: {
-      title: 'madebyM | Sports graphics and websites, Novo mesto, Slovenia',
-      description: `Posters for sports clubs and athletes, and websites for local businesses. Designer Miha Pavlic, Novo mesto, Slovenia. Single graphic ${fmt(PRICES.graphic)}.`,
+      title: 'madebyM | Sports graphics and websites, Slovenia',
+      description: `Posters for sports clubs and athletes, and websites for local businesses. Designer Miha Pavlic, Slovenia. Single graphic ${fmt(PRICES.graphic)}.`,
     },
     privacy: {
       title: 'Privacy | madebyM',
@@ -53,8 +53,8 @@ export const en: Dict = {
     },
     caseTitle: '{title} | Case study | madebyM',
     websites: {
-      title: 'Web design Novo mesto | madebyM',
-      description: `Websites for tradespeople, restaurants, trainers and other local businesses in Novo mesto. Built for phones, fast and legally sound. Basic site ${fmt(PRICES.website)}.`,
+      title: 'Web design | madebyM',
+      description: `Websites for tradespeople, restaurants, trainers and other local businesses. Built for phones, fast and legally sound. Basic site ${fmt(PRICES.website)}.`,
     },
   },
 

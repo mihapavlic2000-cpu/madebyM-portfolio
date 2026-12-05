@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import WorkGrid from '../components/WorkGrid.astro';
 import Poster from '../components/Poster.astro';
+import Arrow from '../components/Arrow.astro';
 import { getWork, getCases, pickLang, resolveWork } from '../lib/work';
 import { caseHref } from '../i18n/routes';
 import { dict, type Lang } from '../i18n';
@@ -60,7 +61,7 @@ const kindLabel = (k: 'client' | 'concept') => (k === 'client' ? t.work.kindClie
                   <span class="case-card__title">{c.data.title}</span>
                   <span class="case-card__summary muted">{text.summary}</span>
                   <span class="case-card__cta" aria-hidden="true">
-                    {p.caseCta} →
+                    {p.caseCta}{'\u00a0'}<Arrow />
                   </span>
                 </span>
               </a>

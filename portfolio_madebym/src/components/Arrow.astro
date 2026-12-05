@@ -1,0 +1,44 @@
+---
+/**
+ * Puščica ob povezavi (nazaj, naprej, odpri študijo).
+ *
+ * Znaka ← in → nista v nobeni od pisav strani (Big Shoulders Display, Barlow),
+ * zato ju je brskalnik izrisal v sistemski pisavi: drugačna debelina in
+ * višina na vsakem sistemu, ponekod prazen kvadratek. SVG je od pisave
+ * neodvisen, barvo vzame iz besedila (currentColor), velikost iz pisave (1em).
+ *
+ * Okrasna: bralnik zaslona prebere samo besedilo povezave. Pred puščico
+ * postavi nedeljiv presledek, da se nikoli ne prelomi sama v novo vrstico.
+ */
+interface Props {
+  dir?: 'left' | 'right';
+  // Debelina črte v enotah viewBoxa (24). 2 = kot puščici v povečavi del;
+  // ob prikazni pisavi (900) naj bo debelejša, sicer je videti tanka.
+  weight?: number;
+}
+
+const { dir = 'right', weight = 2 } = Astro.props;
+const d = dir === 'left' ? 'M21 12H4M11 5l-7 7 7 7' : 'M3 12h17M13 5l7 7-7 7';
+---
+
+<svg
+  class="arrow"
+  viewBox="0 0 24 24"
+  width="24"
+  height="24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width={weight}
+  aria-hidden="true"
+  focusable="false"><path d={d}></path></svg
+>
+
+<style>
+  .arrow {
+    display: inline-block;
+    flex: none;
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.125em;
+  }
+</style>

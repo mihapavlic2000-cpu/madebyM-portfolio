@@ -1,6 +1,7 @@
 ---
 import { Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import Arrow from '../components/Arrow.astro';
 import { altOf, getCases, pickLang, resolveWork, type Case } from '../lib/work';
 import { caseHref, href } from '../i18n/routes';
 import { plural } from '../lib/plural';
@@ -66,7 +67,7 @@ const facts: { k: string; v: string | null; missing?: string }[] = [
 >
   <article class="case">
     <header class="wrap head">
-      <a class="link back" href={href('work', lang)}>← {c.back}</a>
+      <a class="link back" href={href('work', lang)}><Arrow dir="left" />{c.back}</a>
       <p class="kicker">{c.kicker}</p>
       <h1>{d.title}</h1>
       <p class="lead muted">{text.lead}</p>
@@ -138,7 +139,7 @@ const facts: { k: string; v: string | null; missing?: string }[] = [
         next.id !== entry.id && (
           <a class="next" href={caseHref(next.id, lang)}>
             <span class="kicker">{c.next}</span>
-            <span class="next__title">{next.data.title} →</span>
+            <span class="next__title">{next.data.title}{'\u00a0'}<Arrow weight={3} /></span>
           </a>
         )
       }
@@ -156,6 +157,7 @@ const facts: { k: string; v: string | null; missing?: string }[] = [
   .back {
     display: inline-flex;
     align-items: center;
+    gap: 0.4em;
     min-height: 2.75rem;
     font-size: var(--t-sm);
     font-weight: 600;

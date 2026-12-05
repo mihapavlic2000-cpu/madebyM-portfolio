@@ -10,7 +10,8 @@ import { caseStudy, graph } from '../lib/schema';
 
 /**
  * Študija primera. NIČ IZMIŠLJENEGA: besedilo je opis vidnega (src/content/cases/),
- * leto in naloga ostaneta očitno prazna, dokler ju Miha ne poda.
+ * leto in ideja ostaneta očitno prazna, dokler ju Miha ne poda. Razdelki
+ * besedila so neobvezni: brez njih za podatki takoj sledijo grafike.
  */
 interface Props {
   entry: Case;
@@ -84,18 +85,20 @@ const facts: { k: string; v: string | null; missing?: string }[] = [
       </dl>
     </header>
 
-    <div class="wrap body">
-      {
-        text.sections.map((s) => (
-          <section>
-            <h2>{s.h}</h2>
-            {s.p.map((x) => (
-              <p>{x}</p>
-            ))}
-          </section>
-        ))
-      }
-    </div>
+    {
+      text.sections.length > 0 && (
+        <div class="wrap body">
+          {text.sections.map((s) => (
+            <section>
+              <h2>{s.h}</h2>
+              {s.p.map((x) => (
+                <p>{x}</p>
+              ))}
+            </section>
+          ))}
+        </div>
+      )
+    }
 
     <section class="wrap gallery" aria-labelledby="grafike-title">
       <h2 id="grafike-title">{c.galleryTitle}</h2>
@@ -178,9 +181,9 @@ const facts: { k: string; v: string | null; missing?: string }[] = [
     padding-top: var(--s-5);
     border-top: 1px solid var(--line);
   }
-  /* Naloga (zadnje dejstvo) je stavek, ostala štiri so ena ali dve besedi. V
-     petih enakih stolpcih je bila naloga stisnjena v 205 px in pet vrstic, zato
-     kratka dejstva vzamejo svojo širino, naloga pa preostanek (največ 44ch). */
+  /* Ideja (zadnje dejstvo) je stavek, ostala štiri so ena ali dve besedi. V
+     petih enakih stolpcih je bila stisnjena v 205 px in pet vrstic, zato
+     kratka dejstva vzamejo svojo širino, ideja pa preostanek (največ 44ch). */
   @media (min-width: 56rem) {
     .facts {
       grid-template-columns: repeat(4, max-content) minmax(0, 1fr);

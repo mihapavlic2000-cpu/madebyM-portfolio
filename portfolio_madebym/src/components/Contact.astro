@@ -5,7 +5,7 @@ import { SITE, phoneFor } from '../lib/site';
 
 interface Props {
   lang?: Lang;
-  // 'web' na /spletne-strani: drug uvod, primer in predmet; brez cene grafike.
+  // 'web' na /spletne-strani: drug uvod, primer in predmet.
   variant?: 'graphics' | 'web';
 }
 
@@ -17,13 +17,6 @@ const mail = { email: SITE.email };
 const web = variant === 'web' ? c.web : null;
 const lead = web?.lead ?? c.lead;
 const placeholder = web?.messagePlaceholder ?? f.messagePlaceholder;
-// Cena spletne strani iz services.websites.prices, ne prepisana v opombo.
-const webPrice = t.services.websites.prices[0];
-const priceNote = web
-  ? webPrice?.value
-    ? fill(web.priceNote, { label: webPrice.label, price: webPrice.value })
-    : web.priceNoteNoPrice
-  : f.priceNote;
 const subject = web?.subject ?? f.subject;
 ---
 
@@ -117,7 +110,7 @@ const subject = web?.subject ?? f.subject;
                o ceni potrošniku (ZVPot). Povezana z poljem, da jo bralnik zaslona
                prebere skupaj z vprašanjem. Stavek o DDV postane napačen v istem
                dnevu, ko se Miha vpiše v register zavezancev: popravi ga takrat. */}
-          <p class="note muted" id="f-price">{priceNote}</p>
+          <p class="note muted" id="f-price">{f.vatNote}</p>
         </div>
 
         {/* Privolitev: privzeto neoznačena in obvezna, mora biti aktivna izbira.

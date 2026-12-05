@@ -134,11 +134,11 @@ export const en: Dict = {
   process: {
     title: 'How it works',
     steps: [
-      { title: 'Brief', text: 'Tell me what you need and by when. I reply within 24 hours.' },
+      { title: 'Brief', text: 'Tell me what you need and when. I reply within 24 hours.' },
       { title: 'Draft', text: 'I send a draft and you tell me what to change.' },
       {
         title: 'Final files',
-        text: 'You get files ready to post. Posters come at 1080 × 1350 px.',
+        text: 'You get files ready to post. Posters come at 1080 × 1350 px (post) and 1080 × 1920 px (Instagram story).',
       },
     ],
   },
@@ -146,21 +146,21 @@ export const en: Dict = {
   about: {
     title: 'About',
     paragraphs: [
-      'I am Miha Pavlic, a graphic designer from Novo mesto, Slovenia.',
+      'I am Miha Pavlic, a graphic designer from Dolenjska, Slovenia.',
       'What I enjoy most is capturing the feeling before, during and after a match in a way that pulls the viewer in. I played football myself, so I know exactly what a player and a club want.',
     ],
   },
 
   workPage: {
     title: 'Work',
-    lead: 'Posters for clubs and athletes, and my own concepts. Every image says whether it is a commission or a concept.',
+    lead: 'Posters for clubs and athletes, and my own concepts.',
     casesTitle: 'Case studies',
     caseCta: 'View case study',
     allTitle: 'All work',
   },
 
   websitesPage: {
-    title: 'Web design in Novo mesto',
+    title: 'Web design in Dolenjska',
     lead: 'For tradespeople, restaurants, trainers and other local businesses.',
     ctaPrimary: 'Start a project',
     ctaSecondary: 'See the demo sites',
@@ -297,7 +297,7 @@ export const en: Dict = {
     // English needs only singular and plural (src/lib/plural.ts).
     shownForms: ['{n} graphic', '{n} graphics'],
     year: 'Year',
-    task: 'Brief',
+    task: 'Idea',
     yearMissing: 'not filled in yet',
     taskMissing: 'not filled in yet',
     galleryTitle: 'Graphics',
@@ -318,9 +318,9 @@ export const en: Dict = {
     form: {
       name: 'Name',
       email: 'Email',
-      message: 'What do you need and by when?',
+      message: 'What do you need and when?',
       messagePlaceholder: 'For example: a matchday poster for Saturday’s game',
-      priceNote: `A single graphic costs ${fmt(PRICES.graphic)}. I am not registered for VAT, so prices are final.`,
+      vatNote: 'I am not registered for VAT, so prices are final.',
       consent:
         'I agree that madebyM (Miha Pavlic) processes my personal data to reply to this enquiry. I can withdraw my consent at any time.',
       privacyLink: 'Read the privacy policy',
@@ -340,14 +340,12 @@ export const en: Dict = {
     web: {
       lead: 'Describe your business and what the site should do. If you prefer a call, phone me or add your number. I reply within 24 hours.',
       messagePlaceholder: 'For example: heat pump installation, I need a site with my services and an enquiry form',
-      priceNote: '{label}: {price}. The price adapts to what you need. I am not registered for VAT, so prices are final.',
-      priceNoteNoPrice: 'I am not registered for VAT, so prices are final.',
       subject: 'Website (EN) — ',
     },
   },
 
   footer: {
-    tagline: 'Sports graphics and websites. Novo mesto, Slovenia.',
+    tagline: 'Sports graphics and websites.',
     navLabel: 'Links',
     socialLabel: 'Social media, email and phone',
     instagram: 'Instagram',

@@ -154,11 +154,11 @@ export const sl = {
   process: {
     title: 'Kako poteka',
     steps: [
-      { title: 'Brief', text: 'Opišeš, kaj potrebuješ in do kdaj. Odgovorim v 24 urah.' },
+      { title: 'Brief', text: 'Opišeš, kaj potrebuješ in kdaj. Odgovorim v 24 urah.' },
       { title: 'Osnutek', text: 'Pošljem osnutek, ti pa poveš, kaj popraviti.' },
       {
         title: 'Končne datoteke',
-        text: 'Prejmeš datoteke, pripravljene za objavo. Plakati so v formatu 1080 × 1350 px.',
+        text: 'Prejmeš datoteke, pripravljene za objavo. Plakati so v formatu 1080 × 1350 px (objava) in 1080 × 1920 px (Instagram story).',
       },
     ],
   },
@@ -166,7 +166,7 @@ export const sl = {
   about: {
     title: 'O meni',
     paragraphs: [
-      'Sem Miha Pavlic, grafični oblikovalec iz Novega mesta.',
+      'Sem Miha Pavlic, grafični oblikovalec iz Dolenjske.',
       // »igral«, ne »treniral«: Miha je nogomet treniral kot IGRALEC (4. 12. 2026).
       'Pri grafikah me najbolj veseli, kako ustvariti občutek pred tekmo, med tekmo in po njej, ki pritegne gledalca. Sam sem igral nogomet, zato točno vem, kaj igralec in klub hočeta.',
     ],
@@ -174,7 +174,7 @@ export const sl = {
 
   workPage: {
     title: 'Delo',
-    lead: 'Plakati za klube in športnike ter moji lastni koncepti. Pod vsako sliko piše, ali je naročilo ali koncept.',
+    lead: 'Plakati za klube in športnike ter moji lastni koncepti.',
     casesTitle: 'Študije primerov',
     caseCta: 'Poglej študijo',
     allTitle: 'Vsa dela',
@@ -187,7 +187,7 @@ export const sl = {
    * services.websites.prices, da sta domača stran in ta stran vedno enaki.
    */
   websitesPage: {
-    title: 'Izdelava spletnih strani v Novem mestu',
+    title: 'Izdelava spletnih strani na Dolenjskem',
     // Brez »oblikujem sam«: isto trditev je Miha 4. 12. 2026 odstranil z domače strani.
     lead: 'Za obrtnike, gostilne, trenerje in druga lokalna podjetja.',
     ctaPrimary: 'Začni projekt',
@@ -336,9 +336,10 @@ export const sl = {
     // Oblike za 1 · 2 · 3–4 · 5+ (slovenska dvojina): glej src/lib/plural.ts.
     shownForms: ['{n} grafika', '{n} grafiki', '{n} grafike', '{n} grafik'],
     year: 'Leto',
-    task: 'Naloga',
-    // Leto in nalogo poda Miha na koncu; do takrat očitno prazno, nikoli verjetno.
-    // Dve obliki, ker se ujemata s spolom: leto (s.) je vpisano, naloga (ž.) vpisana.
+    // »Ideja«, ne »Naloga« (Miha, 5. 12. 2026). Besedilo pod njo ostane isto (polje `task`).
+    task: 'Ideja',
+    // Leto in idejo poda Miha; do takrat očitno prazno, nikoli verjetno.
+    // Dve obliki, ker se ujemata s spolom: leto (s.) je vpisano, ideja (ž.) vpisana.
     yearMissing: 'še ni vpisano',
     taskMissing: 'še ni vpisana',
     galleryTitle: 'Grafike',
@@ -359,9 +360,10 @@ export const sl = {
     form: {
       name: 'Ime',
       email: 'E-pošta',
-      message: 'Kaj potrebuješ in do kdaj?',
+      message: 'Kaj potrebuješ in kdaj?',
       messagePlaceholder: 'Na primer: matchday plakat za tekmo v soboto',
-      priceNote: `Posamezna grafika stane ${fmt(PRICES.graphic)}. Nisem zavezanec za DDV, zato so cene končne.`,
+      // Brez cene (Miha, 5. 12. 2026): pod obema obrazcema samo opomba o DDV.
+      vatNote: 'Nisem zavezanec za DDV, zato so cene končne.',
       consent:
         'Strinjam se, da madebyM (Miha Pavlic) obdeluje moje osebne podatke za odgovor na to povpraševanje. Privolitev lahko kadar koli prekličem.',
       privacyLink: 'Preberi zasebnost',
@@ -379,20 +381,17 @@ export const sl = {
       successTitle: 'Hvala.',
       successText: 'Povpraševanje je poslano. Odgovorim v 24 urah.',
     },
-    // Isti obrazec na /spletne-strani: cena grafike tam ne velja, predmet
-    // e-pošte pa Mihi takoj pove, da gre za spletno stran.
+    // Isti obrazec na /spletne-strani: drug uvod in primer, predmet e-pošte pa
+    // Mihi takoj pove, da gre za spletno stran.
     web: {
       lead: 'Opiši podjetje in kaj naj stran naredi. Če ti je ljubši klic, me pokliči ali pripiši svojo številko. Odgovorim v 24 urah.',
       messagePlaceholder: 'Na primer: montaža toplotnih črpalk, potrebujem stran s storitvami in obrazcem',
-      // {label} in {price} pridejo iz services.websites.prices; brez cene velja priceNoteNoPrice.
-      priceNote: '{label} stane {price}, cena se prilagodi tvojim potrebam. Nisem zavezanec za DDV, zato so cene končne.',
-      priceNoteNoPrice: 'Nisem zavezanec za DDV, zato so cene končne.',
       subject: 'Spletna stran — ',
     },
   },
 
   footer: {
-    tagline: 'Športne grafike in spletne strani. Novo mesto.',
+    tagline: 'Športne grafike in spletne strani.',
     navLabel: 'Povezave',
     socialLabel: 'Družbena omrežja, e-pošta in telefon',
     instagram: 'Instagram',

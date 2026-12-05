@@ -54,15 +54,17 @@ const caseText = z.object({
   lead: z.string(),
   // Opis za iskalnik (≤ 160 znakov), kadar je uvod daljši; sicer se uporabi uvod.
   description: z.string().max(160).optional(),
-  sections: z.array(z.object({ h: z.string(), p: z.array(z.string()) })),
+  // Dodatni razdelki (npr. Paleta, Pisave pri Man City). Neobvezni: razdelka
+  // »Kaj je na plakatih« ni več (Miha, 5. 12. 2026); za IDEJO sledijo GRAFIKE.
+  sections: z.array(z.object({ h: z.string(), p: z.array(z.string()) })).default([]),
 });
 
 /**
  * Študije primerov: ena datoteka v src/content/cases/ = ena stran /projekti/<id>.
  *
  * NIČ IZMIŠLJENEGA. Besedilo opisuje samo to, kar je na plakatih VIDNO.
- * Leto in naloga sta `null`, dokler ju ne poda Miha (dogovor 4. 12. 2026:
- * »narediva na koncu«); stran ju takrat izriše kot očitno prazna polja.
+ * Leto in ideja (`task`) sta `null`, dokler ju ne poda Miha; stran ju takrat
+ * izriše kot očitno prazni polji.
  */
 const cases = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/cases' }),
